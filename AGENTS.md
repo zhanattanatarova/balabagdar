@@ -29,5 +29,5 @@
 - Instagram videos use shared validated outbound links and a reusable six-item city/center strip; admins manage records and private cover paths, resolved to signed URLs, without third-party embeds. Storage reads expose only exact cover paths referenced by published videos; administrators can also preview drafts and unused uploads.
 - Quantity labels share `src/lib/counts.ts` for language-aware declension, avoiding inconsistent nouns across pages.
 - Weekly events use `eventVenue` with explicit calendar locations or real organizers, not publisher branding; center links remain separate from publication links to avoid nested anchors or invented venues.
-- Home banners use dedicated responsive WebP illustrations and `BannerPhoto`; original posters are measured and contained when small/vertical, while other publication photo layouts remain unchanged.
+- Home banners use subject-preserving responsive WebP derivatives of existing event covers and `BannerPhoto`; specific titles take precedence over event kinds, and small/vertical original posters remain contained.
 - Announcement illustrations are selected in `announcementImages` and shared by list/detail photos; uploaded originals always take precedence so decorative covers never replace real posters.

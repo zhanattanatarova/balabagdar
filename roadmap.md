@@ -1,4 +1,5 @@
 # Publications for Aktau
+- [x] Restore original banner illustrations, apply conservative sharpening without regenerating subjects, and distinguish event-specific covers before generic kinds.
 - [x] Audit all five home-banner source dimensions and replace undersized illustrations with sharp wide originals (500×329/330 → generated 3168×1344, WebP retina 2400×1050).
 - [x] Add responsive WebP variants, native-size poster containment and left-only shading without redesign.
 - [x] Verify all slides on retina desktop/mobile and report undersized sources (1440/1280/794/390; native poster containment exercised without changing records).
