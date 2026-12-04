@@ -15,6 +15,7 @@ import { safeImageUrl } from "@/lib/safeUrl";
 import { clubAge, clubCategoryLabels, clubLocation, clubPrice, hasRealAge } from "@/lib/clubDisplay";
 import ClubInitialAvatar from "@/components/ClubInitialAvatar";
 import TwoGisBadge from "@/components/TwoGisBadge";
+import { formatCount } from "@/lib/counts";
 
 const ClubDetailPage = () => {
   const { id } = useParams();
@@ -135,7 +136,7 @@ const ClubDetailPage = () => {
                 <Star size={14} className="text-secondary fill-secondary" />
                 <span className="text-sm font-black">{club.rating}</span>
               </div>
-              <span className="text-xs text-muted-foreground font-bold">{club.reviews_count} {t("club.reviews")}</span>
+              <span className="text-xs text-muted-foreground font-bold">{formatCount(club.reviews_count, "review", lang)}</span>
             </div>
           )}
           {club.twogis_rating != null && (

@@ -1,4 +1,8 @@
 # Publications for Aktau
+- [x] Share count declension across centers, events and reviews.
+- [x] Hide public collections with fewer than three items.
+- [x] Keep only the main event filters on home; remove duplicate discovery controls.
+- [x] Show genuine weekly-event venues/organizers and linked center names; verify without redesign (31 tests and guest mobile/tablet/desktop checks; real linked-center navigation checked using an earlier calendar date).
 - [x] Make the home page the default and keep Afisha separate, without its banner or club directions.
 - [x] Replace repeated event fallback covers with distinct labelled illustrations and remove the orchestra concert from public listings.
 - [x] Verify guest navigation, filters and photos on desktop/mobile.

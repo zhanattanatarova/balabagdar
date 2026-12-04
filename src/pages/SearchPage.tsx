@@ -11,6 +11,7 @@ import { clubAge, clubCategoryLabels, clubLocation, clubPrice } from "@/lib/club
 import ClubInitialAvatar from "@/components/ClubInitialAvatar";
 import TwoGisBadge from "@/components/TwoGisBadge";
 import { currentCity, subscribeCity } from "@/lib/city";
+import { formatCount } from "@/lib/counts";
 
 type AgeKey = "all" | "0-3" | "3-7" | "7-12" | "12+";
 
@@ -263,7 +264,7 @@ const SearchPage = () => {
       {/* Results */}
       <div className="px-4 pt-4">
         <p className="text-xs font-bold text-muted-foreground mb-2">
-          {t("common.found")}: {loading ? "…" : clubs.length}
+          {t("common.found")}: {loading ? "…" : formatCount(clubs.length, "center", lang)}
         </p>
 
         {loading ? (
@@ -301,7 +302,7 @@ const SearchPage = () => {
                       <div className="flex items-center gap-1 mt-1">
                         <Star size={11} className="text-secondary fill-secondary" />
                         <span className="text-xs font-black">{club.rating}</span>
-                        <span className="text-[10px] text-muted-foreground font-bold">{club.reviews_count} {t("club.reviews")}</span>
+                        <span className="text-[10px] text-muted-foreground font-bold">{formatCount(club.reviews_count, "review", lang)}</span>
                       </div>
                     )}
                     <TwoGisBadge rating={club.twogis_rating} count={club.twogis_reviews_count} className="mt-1" />

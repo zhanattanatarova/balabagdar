@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchClubs, fetchCollections, fetchPubs, type Collection, type Pub, type PubClub } from "@/lib/publicData";
 import { useSelectedCity } from "./useSelectedCity";
-import { resolveCollection } from "@/lib/collections";
+export { resolvedCollections } from "@/lib/collections";
 
 export function useCityData(withCollections = false) {
   const [city] = useSelectedCity();
@@ -17,6 +17,3 @@ export function useCityData(withCollections = false) {
   return state;
 }
 
-export function resolvedCollections(collections: Collection[], clubs: PubClub[], pubs: Pub[]) {
-  return collections.map((c) => ({ c, ...resolveCollection(c, clubs, pubs) })).filter((r) => r.clubs.length + r.pubs.length > 0);
-}

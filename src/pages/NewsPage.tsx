@@ -25,6 +25,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { telHref } from "@/lib/phone";
 import PublicationSource from "@/components/PublicationSource";
 import { usePublicationCreate } from "@/hooks/usePublicationCreate";
+import { formatCount } from "@/lib/counts";
 
 interface EventItem {
   id: string;
@@ -275,7 +276,7 @@ const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) =>
 
       {/* Events list */}
       <div className="px-4 mt-5">
-        {!loading && events.length > 0 && <div className="flex items-center justify-between mb-4"><h2 className="text-xl font-bold">{lang === "ru" ? "Все события" : lang === "kz" ? "Барлық оқиғалар" : "All events"}</h2><span className="text-sm text-muted-foreground">{visible.length}</span></div>}
+        {!loading && events.length > 0 && <div className="flex items-center justify-between mb-4"><h2 className="text-xl font-bold">{lang === "ru" ? "Все события" : lang === "kz" ? "Барлық оқиғалар" : "All events"}</h2><span className="text-sm text-muted-foreground">{formatCount(visible.length, "event", lang)}</span></div>}
         {loading && (
           <div className="flex justify-center py-10"><Loader2 className="animate-spin text-primary" /></div>
         )}

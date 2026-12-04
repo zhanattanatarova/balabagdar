@@ -55,3 +55,9 @@ export function resolveCollection<C extends RuleClub, P extends RulePub>(def: Co
       return holidayItems(clubs, pubs, rule.season, now);
   }
 }
+
+/** Resolve before counting: only collections with at least three available items are public. */
+export function resolvedCollections<D extends CollectionDef, C extends RuleClub, P extends RulePub>(collections: D[], clubs: C[], pubs: P[], now: Date = new Date()) {
+  return collections.map(c => ({ c, ...resolveCollection(c, clubs, pubs, now) }))
+    .filter(r => r.clubs.length + r.pubs.length >= 3);
+}

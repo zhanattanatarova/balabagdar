@@ -19,7 +19,7 @@
 
 - Afisha filters (date/age/price/kind) live in `matchesEventFilters` in `src/lib/events.ts` so Aktau-day logic is shared and tested.
 - Only the home page has the event carousel and club directions; dedicated Afisha starts with labelled date/age/price/kind filters and the event list. PublicationPhoto preserves originals and labels distinct thematic fallback covers as illustrations, never official posters.
-- Collections (`collections` table) are resolved client-side by `resolveCollection` in `src/lib/collections.ts` (rule_json or manual ids); empty collections are never shown.
+- Collections (`collections` table) are resolved client-side by `resolveCollection` in `src/lib/collections.ts` (rule_json or manual ids); `resolvedCollections` enforces the public minimum after resolution so all listings agree.
 - Deals are announcements with category `promo`/`trial`; a DB trigger forces partner deals to `is_approved=false` and only admins set `is_approved`/`is_promoted`; public reads require `is_approved`.
 - Public SELECT policies must not call `has_role` (anon cannot execute it); admin access goes in separate authenticated policies.
 - Blog articles render Markdown via react-markdown with `[club:<uuid>]` embeds; the blog link is shown only when a published article exists.
@@ -27,3 +27,5 @@
 - City selection uses a portalled modal with focus and scroll management so sticky header containment cannot clip it.
 - Catalog photography is imported from local generated assets, while center cards keep their own database photos; decorative imagery must never substitute for a center's actual photo.
 - Instagram videos use shared validated outbound links and a reusable six-item city/center strip; admins manage records and private cover paths, resolved to signed URLs, without third-party embeds.
+- Quantity labels share `src/lib/counts.ts` for language-aware declension, avoiding inconsistent nouns across pages.
+- Weekly events use `eventVenue` with explicit calendar locations or real organizers, not publisher branding; center links remain separate from publication links to avoid nested anchors or invented venues.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveCollection, holidayItems, dealActive } from "./collections";
+import { resolveCollection, resolvedCollections, holidayItems, dealActive } from "./collections";
 
 const now = new Date("2026-11-07T07:00:00Z"); // Saturday in Aktau
 const clubs = [
@@ -18,6 +18,16 @@ const pubs = [
 ];
 
 describe("collections", () => {
+  it("hides fewer than three resolved items, including missing manual IDs", () => {
+    const defs = [
+      { club_ids: [] },
+      { club_ids: ["toddler"] },
+      { club_ids: ["toddler", "teen"], event_ids: ["missing"] },
+      { club_ids: ["toddler", "teen"], event_ids: ["sat"] },
+      { club_ids: ["toddler", "teen", "camp"], event_ids: ["sat"] },
+    ];
+    expect(resolvedCollections(defs, clubs, pubs, now).map(r => r.clubs.length + r.pubs.length)).toEqual([3, 4]);
+  });
   it("3–5 excludes clubs with empty or default 3–18 age", () => {
     const r = resolveCollection({ rule_json: { type: "age", min: 3, max: 5 } }, clubs, pubs, now);
     expect(r.clubs.map((c) => c.id)).toEqual(["toddler"]);

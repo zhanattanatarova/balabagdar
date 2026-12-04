@@ -6,6 +6,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCityData, resolvedCollections } from "@/hooks/useCityData";
 import { pick } from "@/lib/publicData";
 import PublicationPhoto from "@/components/events/PublicationPhoto";
+import { eventVenue } from "@/lib/eventVenue";
 
 const WEEKDAYS: Record<string, string[]> = {
   ru: ["вс", "пн", "вт", "ср", "чт", "пт", "сб"],
@@ -20,7 +21,7 @@ const UI = {
 };
 
 export default function CatalogEvents({ city }: { city: string }) {
-  const { lang } = useLanguage();
+  const { lang, tField } = useLanguage();
   const ui = UI[lang];
   const { loading, clubs, pubs, collections } = useCityData(true);
   const events = upcomingCityEvents(pubs.filter(p => p.category === "event"), city).slice(0, 3);
@@ -36,7 +37,7 @@ export default function CatalogEvents({ city }: { city: string }) {
         <Link to="/news" className="section-link">{ui.all}<ArrowRight size={16} /></Link>
       </div>
       <div className="week-grid">
-        <div className="space-y-3">
+        <div className="space-y-3 min-w-0">
           {loading ? null : events.length === 0 ? (
             <p className="event-empty">{ui.empty}</p>
           ) : events.map(e => {
@@ -45,10 +46,14 @@ export default function CatalogEvents({ city }: { city: string }) {
             const weekday = day ? (WEEKDAYS[lang] || WEEKDAYS.ru)[new Date(`${day}T12:00:00Z`).getUTCDay()] : "";
             const kind = (e.event_kind || "other") as EventKind;
             const price = e.is_free ? ui.free : (e.price_from ?? 0) > 0 ? `${ui.from} ${(e.price_from as number).toLocaleString("ru-RU")} ₸` : null;
+            const club = clubs.find(c => c.id === e.club_id);
+            const centerName = club ? tField(club.name_ru, club.name_kz, club.name_en) : "";
+            const venue = eventVenue(e);
             return (
-              <Link key={e.id} to={`/publication/${e.id}`} className="event-row">
-                <span className="event-date" aria-hidden="true"><small>{weekday}</small><strong>{dd ?? "—"}</strong></span>
-                <span className="event-body">
+              <div key={e.id} className="event-row relative">
+                <Link to={`/publication/${e.id}`} className="absolute inset-0" aria-label={e.title} />
+                <span className="event-date pointer-events-none" aria-hidden="true"><small>{weekday}</small><strong>{dd ?? "—"}</strong></span>
+                <span className="event-body pointer-events-none">
                   {(kind !== "other" || price) && (
                     <span className="event-meta">
                       {kind !== "other" && KIND_LABELS[kind] && <span className="event-kind">{KIND_LABELS[kind][lang]}</span>}
@@ -56,15 +61,15 @@ export default function CatalogEvents({ city }: { city: string }) {
                     </span>
                   )}
                   <h3>{e.title}</h3>
-                  <span className="event-when">{formatEventDate(e.event_date, e.event_end_date, lang)}{e.name ? ` · ${e.name}` : ""}</span>
+                  <span className="event-when !whitespace-normal break-words">{formatEventDate(e.event_date, e.event_end_date, lang)}{venue && venue !== centerName ? ` · ${venue}` : ""}{club && centerName && <> · <Link to={`/club/${club.id}`} className="relative z-10 pointer-events-auto hover:underline">{centerName}</Link></>}</span>
                 </span>
                 <PublicationPhoto publication={e} className="catalog-event-photo" />
-                <span className="event-more">{ui.more}</span>
-              </Link>
+                <span className="event-more pointer-events-none">{ui.more}</span>
+              </div>
             );
           })}
         </div>
-        <aside className="week-aside">
+        <aside className="week-aside min-w-0">
           <div className="help-card">
             <span className="help-icon"><MessageCircleQuestion size={18} /></span>
             <h3>{ui.helpTitle}</h3>
