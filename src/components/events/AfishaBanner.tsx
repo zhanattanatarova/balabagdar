@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
 import { formatEventDate } from "@/lib/events";
 import { calendarLocation } from "@/lib/eventCalendar";
-import PublicationPhoto, { type PhotographicPublication } from "./PublicationPhoto";
+import type { PhotographicPublication } from "./PublicationPhoto";
+import BannerPhoto from "./BannerPhoto";
 
 interface BannerEvent extends PhotographicPublication {
   id: string; city: string; body: string; address?: string | null; event_date: string | null; event_end_date?: string | null;
@@ -26,7 +27,7 @@ export default function AfishaBanner({ events, city }: { events: BannerEvent[]; 
       {slides.map((event, index) => {
         const location = calendarLocation(event);
         return <div key={event.id} className="afisha-slide" aria-hidden={selected !== index}>
-        <PublicationPhoto publication={event} priority={index === 0} className="afisha-slide-photo" />
+        <BannerPhoto publication={event} priority={index === 0} />
         <div className="afisha-slide-shade" />
         <div className="afisha-slide-content">
           <span className="afisha-banner-label">{city}</span>

@@ -38,7 +38,9 @@
     --hero-surface: 140 33% 95%;
     --hero-wash: linear-gradient(90deg, hsl(145 30% 94%) 0%, hsl(145 30% 94% / .97) 30%, hsl(145 30% 94% / .6) 48%, hsl(145 30% 94% / 0) 70%);
     --image-overlay: linear-gradient(180deg, transparent 25%, hsl(158 24% 7% / .75));
-    --event-banner-shade: linear-gradient(90deg, hsl(158 24% 7% / .9), hsl(158 24% 7% / .5) 55%, hsl(158 24% 7% / .08));
+    --event-banner-shade: linear-gradient(90deg, hsl(158 24% 7% / .7) 0%, hsl(158 24% 7% / .6) 30%, hsl(158 24% 7% / 0) 60%);
+    --event-banner-surface: 158 24% 20%;
+    --event-banner-text-shadow: 0 1px 3px hsl(158 24% 7% / .85);
     --event-photo-note: 158 24% 7%;
     --shadow-header: 0 2px 14px hsl(158 24% 11% / .04);
 
@@ -118,9 +120,14 @@
   .publication-photo-note { @apply absolute right-2 top-2 z-10 px-2 py-1 rounded text-[10px] font-medium; color: hsl(var(--photo-foreground)); background: hsl(var(--event-photo-note) / .7); }
   .afisha-banner { @apply relative mx-4 overflow-hidden rounded-lg; }
   .afisha-slide { @apply relative min-w-0 flex-none w-full; height: 360px; }
-  .afisha-slide-photo { @apply absolute inset-0; }
+  .afisha-slide-photo { @apply absolute inset-0 overflow-hidden; background: hsl(var(--event-banner-surface)); }
+  .afisha-slide-photo > img { @apply w-full h-full object-cover; }
+  .banner-poster-zone { @apply absolute inset-0 flex items-center justify-center; }
+  .banner-poster-zone img { @apply w-full h-full object-cover; }
+  .banner-original-contained .banner-poster-zone { left: 54%; padding: 16px; }
+  .banner-original-contained .banner-poster-zone img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
   .afisha-slide-shade { @apply absolute inset-0 pointer-events-none; background: var(--event-banner-shade); }
-  .afisha-slide-content { @apply relative z-10 px-10 pt-8 pb-20; max-width: 670px; color: hsl(var(--photo-foreground)); }
+  .afisha-slide-content { @apply relative z-10 px-10 pt-8 pb-20; max-width: 670px; color: hsl(var(--photo-foreground)); text-shadow: var(--event-banner-text-shadow); }
   .afisha-banner-label { @apply inline-block text-xs font-semibold mb-3; }
   .afisha-slide-content h2 { @apply text-3xl font-extrabold leading-tight mb-4 line-clamp-3; }
   .afisha-slide-content p { @apply text-sm mt-2; }
@@ -254,6 +261,8 @@
   .afisha-topline h1 { @apply text-xl; }
   .afisha-topline > button { @apply text-xs px-2; }
   .afisha-slide { height: 340px; }
+  .afisha-slide-photo > img { position: absolute; right: 0; width: auto; max-width: none; min-width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+  .banner-original-contained .banner-poster-zone { left: 56%; padding: 8px; }
   .afisha-slide-content { @apply px-5 pt-5 pb-16; }
   .afisha-slide-content h2 { @apply text-2xl; }
   .afisha-banner-controls { left: 18px; right: 16px; bottom: 12px; }

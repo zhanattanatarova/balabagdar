@@ -2,6 +2,7 @@
 - [ ] Audit all five home-banner source dimensions and replace undersized illustrations with sharp wide originals.
 - [ ] Add responsive WebP variants, native-size poster containment and left-only shading without redesign.
 - [ ] Verify all slides on retina desktop/mobile and report undersized sources.
+- [ ] Replace repeated Board announcement illustrations with distinct images and verify the public list.
 - [x] Share count declension across centers, events and reviews.
 - [x] Hide public collections with fewer than three items.
 - [x] Keep only the main event filters on home; remove duplicate discovery controls.
