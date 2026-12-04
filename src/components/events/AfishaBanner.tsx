@@ -5,10 +5,11 @@ import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, MapPin } from "l
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
 import { formatEventDate } from "@/lib/events";
+import { calendarLocation } from "@/lib/eventCalendar";
 import PublicationPhoto, { type PhotographicPublication } from "./PublicationPhoto";
 
 interface BannerEvent extends PhotographicPublication {
-  id: string; city: string; name: string; event_date: string | null; event_end_date?: string | null;
+  id: string; city: string; body: string; address?: string | null; event_date: string | null; event_end_date?: string | null;
   is_free?: boolean | null; price_from?: number | null;
 }
 export default function AfishaBanner({ events, city }: { events: BannerEvent[]; city: string }) {
@@ -22,20 +23,22 @@ export default function AfishaBanner({ events, city }: { events: BannerEvent[]; 
   if (!slides.length) return null;
   return <section className="afisha-banner" aria-label={`${t("nav.events")} · ${city}`} aria-roledescription="carousel">
     <div className="overflow-hidden" ref={ref}><div className="flex">
-      {slides.map((event, index) => <div key={event.id} className="afisha-slide" aria-hidden={selected !== index}>
+      {slides.map((event, index) => {
+        const location = calendarLocation(event);
+        return <div key={event.id} className="afisha-slide" aria-hidden={selected !== index}>
         <PublicationPhoto publication={event} priority={index === 0} className="afisha-slide-photo" />
         <div className="afisha-slide-shade" />
         <div className="afisha-slide-content">
           <span className="afisha-banner-label">{t("nav.events")} · {city}</span>
           <h2>{event.title}</h2>
           <p className="flex items-center gap-2"><CalendarDays size={16} />{formatEventDate(event.event_date, event.event_end_date, lang)}</p>
-          {event.name && <p className="flex items-center gap-2"><MapPin size={16} /><span className="line-clamp-1">{event.name}</span></p>}
+          {location && <p className="flex items-start gap-2"><MapPin size={16} className="shrink-0 mt-0.5" /><span>{location}</span></p>}
           <div className="flex items-center gap-4 mt-5 flex-wrap">
             <Button asChild tabIndex={selected === index ? 0 : -1}><Link to={`/publication/${event.id}`}>{ui.more}<ArrowUpRight /></Link></Button>
             <span className="font-semibold text-sm">{event.is_free ? ui.free : (event.price_from ?? 0) > 0 ? `${ui.from} ${event.price_from?.toLocaleString("ru-RU")} ₸` : ""}</span>
           </div>
         </div>
-      </div>)}
+      </div>; })}
     </div></div>
     {slides.length > 1 && <div className="afisha-banner-controls">
       <div className="flex gap-1">{slides.map((e, i) => <Button key={e.id} size="icon" variant="ghost" className="afisha-dot" aria-label={`${ui.slide} ${i + 1}`} aria-current={selected === i ? "true" : undefined} onClick={() => api?.scrollTo(i)}><span /></Button>)}</div>
