@@ -120,6 +120,13 @@
       "when": 1795690776379,
       "tag": "0016_revoke_view_marks_clients",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796367731835,
+      "tag": "0017_create_instagram_videos",
+      "breakpoints": true
     }
   ]
 }

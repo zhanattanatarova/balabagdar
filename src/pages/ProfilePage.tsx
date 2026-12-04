@@ -8,6 +8,9 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AuthModal from "@/components/AuthModal";
+import { Instagram } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BALAHUB_INSTAGRAM_URL } from "@/lib/instagram";
 
 const CONTACT_PHONE = "+7 777 685 6591";
 const CONTACT_PHONE_RAW = "77776856591";
@@ -97,6 +100,7 @@ const ProfilePage = () => {
         )}
 
         <div className="cartoon-card p-1 mb-4">
+          <Button asChild variant="ghost" className="w-full justify-start gap-3 h-auto p-3"><a href={BALAHUB_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"><span className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center"><Instagram size={18} className="text-primary" /></span><span className="flex-1 text-left">Instagram</span><ChevronRight size={16} className="text-muted-foreground" /></a></Button>
           {menuItems.map((item) => (
             <button key={item.label} onClick={item.onClick}
               className="flex items-center gap-3 p-3 text-left w-full hover:bg-muted/50 rounded-xl transition-colors">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { MapPin, ChevronDown, Plus, User } from "lucide-react";
+import { MapPin, ChevronDown, Plus, User, Instagram } from "lucide-react";
+import { BALAHUB_INSTAGRAM_URL } from "@/lib/instagram";
 import BrandLogo from "@/components/BrandLogo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import CityPickerSheet from "@/components/CityPickerSheet";
@@ -20,6 +21,7 @@ export default function SiteHeader() {
       <nav className="hidden lg:flex items-center gap-5 xl:gap-7">{links.map(l => <Link key={l.to} to={l.to} aria-current={pathname === l.to ? "page" : undefined} className={`text-xs font-semibold whitespace-nowrap transition-colors hover:text-primary ${pathname === l.to ? "text-primary" : "text-foreground"}`}>{l.label}</Link>)}</nav>
       <div className="flex items-center gap-2 ml-auto">
         <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="city-control"><MapPin /><span>{city}</span><ChevronDown /></Button>
+        <Button asChild variant="ghost" size="icon" className="hidden lg:inline-flex" aria-label="Instagram" title="Instagram"><a href={BALAHUB_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"><Instagram /></a></Button>
         <LanguageSwitcher compact />
         <Button asChild variant="ghost" size="icon" className="lg:hidden" aria-label={t("nav.profile")}><Link to="/profile"><User /></Link></Button>
         <Button asChild variant="ghost" size="sm" className="hidden lg:inline-flex"><Link to="/profile">{t("nav.profile")}</Link></Button>

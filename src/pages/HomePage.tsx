@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import CatalogEvents from "@/components/CatalogEvents";
 import HomeAfisha from "@/components/events/HomeAfisha";
+import InstagramVideos from "@/components/sections/InstagramVideos";
 import photoCreativity from "@/assets/category-creativity.jpg";
 import photoSport from "@/assets/category-sport.jpg";
 import photoDevelopment from "@/assets/category-development.jpg";
@@ -956,6 +957,7 @@ const HomePage = ({ city, setCity }: HomePageProps) => {
           </form>
       </div>
 
+      <InstagramVideos city={city} />
       <div className="catalog-shortcuts mt-6 space-y-4"><SectionLinks /><CollectionsCarousel /></div>
 
       {/* Age filter */}

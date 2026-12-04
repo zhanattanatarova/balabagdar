@@ -12,6 +12,7 @@ import AdminPastEvents from "@/components/AdminPastEvents";
 import AdminCollections from "@/components/AdminCollections";
 import AdminDeals from "@/components/AdminDeals";
 import AdminBlog from "@/components/AdminBlog";
+import AdminVideos from "@/components/AdminVideos";
 import { EVENT_KINDS } from "@/lib/events";
 import { KIND_LABELS } from "@/components/events/eventLabels";
 import AdminTwoGisEditor from "@/components/AdminTwoGisEditor";
@@ -70,7 +71,7 @@ const build2GisUrl = (city: string, address: string) => {
 const AdminPage = () => {
   const { user, loading: authLoading } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [creds, setCreds] = useState<Credential[]>([]);
@@ -81,7 +82,7 @@ const AdminPage = () => {
   const [usersLoading, setUsersLoading] = useState(false);
   const [userQuery, setUserQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | "parent" | "club_owner" | "admin">("all");
-  const [tab, setTab] = useState<"clubs" | "bookings" | "users" | "posts" | "past" | "collections" | "deals" | "blog" | "stats" | "create">("clubs");
+  const [tab, setTab] = useState<"clubs" | "bookings" | "users" | "posts" | "past" | "collections" | "deals" | "blog" | "videos" | "stats" | "create">("clubs");
   const [clubs, setClubs] = useState<any[]>([]);
   const [clubsLoading, setClubsLoading] = useState(false);
   const [clubQuery, setClubQuery] = useState("");
@@ -442,6 +443,7 @@ const AdminPage = () => {
             ["deals", "🏷️ Акции"],
             ["collections", "✨ Подборки"],
             ["blog", "📖 Блог"],
+            ["videos", { ru: "Видео", kz: "Бейнелер", en: "Videos" }[lang]],
             ["stats", "📊 Статистика"],
             ["create", "➕ Создать кружок"],
           ] as const).map(([k, label]) => (
@@ -460,6 +462,7 @@ const AdminPage = () => {
         {tab === "collections" && <AdminCollections />}
         {tab === "deals" && <AdminDeals />}
         {tab === "blog" && <AdminBlog />}
+        {tab === "videos" && <AdminVideos />}
 
         {tab === "clubs" && (
           <div className="bg-card border border-foreground rounded-3xl p-5 shadow-[6px_6px_0_0_hsl(var(--foreground))]">

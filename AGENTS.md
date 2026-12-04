@@ -26,3 +26,4 @@
 - Shared SiteHeader/SiteFooter wrap every route; all city-based views subscribe through useSelectedCity to the persisted city store, while search preserves filters and updates its city URL parameter on selection.
 - City selection uses a portalled modal with focus and scroll management so sticky header containment cannot clip it.
 - Catalog photography is imported from local generated assets, while center cards keep their own database photos; decorative imagery must never substitute for a center's actual photo.
+- Instagram videos use shared validated outbound links and a reusable six-item city/center strip; admins manage records and private cover paths, resolved to signed URLs, without third-party embeds.

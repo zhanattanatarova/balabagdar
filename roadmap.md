@@ -31,3 +31,8 @@
 - [x] Insert five events and eight board announcements as the BalaHub administrator.
 - [x] Show linked sources on cards and full publications.
 - [x] Verify guest visibility and report publication counts (2 upcoming on home, 8 on board).
+# Instagram videos
+- [x] Add shared Instagram links in header, profile and footer.
+- [x] Create admin-only video management and cover storage with public published reads.
+- [x] Add city and center video strips, hidden when empty, maximum six items.
+- [x] Verify access rules, admin workflow and desktop/mobile rendering (temporary admin and guest; test records/covers removed).

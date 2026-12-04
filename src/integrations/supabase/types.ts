@@ -45,6 +45,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           age_max?: number | null
           age_min?: number | null
@@ -129,6 +130,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           cover_url?: string | null
@@ -172,6 +174,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           booking_date: string
           child_age?: number | null
@@ -224,6 +227,7 @@ export type Database = {
           event_type: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           club_id: string
           created_at?: string
@@ -256,6 +260,7 @@ export type Database = {
           max_slots: number | null
           start_time: string
         }
+        ComputedFields: never
         Insert: {
           club_id: string
           created_at?: string
@@ -290,6 +295,7 @@ export type Database = {
           day: string
           visitor_hash: string
         }
+        ComputedFields: never
         Insert: {
           club_id: string
           day?: string
@@ -340,6 +346,7 @@ export type Database = {
           views_count: number
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           age_max?: number | null
@@ -435,6 +442,7 @@ export type Database = {
           title_ru: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           club_ids?: string[]
           cover_emoji?: string | null
@@ -480,6 +488,7 @@ export type Database = {
           kind: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -508,6 +517,7 @@ export type Database = {
           telegram_chat_id: string | null
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           code?: string
@@ -546,6 +556,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -574,6 +585,7 @@ export type Database = {
           review_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -611,6 +623,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string | null
           club_id: string
@@ -651,6 +664,7 @@ export type Database = {
           telegram_chat_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           phone: string
           telegram_chat_id: string
@@ -669,6 +683,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -680,6 +695,51 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      videos: {
+        Row: {
+          center_id: string | null
+          city: string
+          cover_url: string | null
+          created_at: string
+          id: string
+          instagram_url: string
+          is_published: boolean
+          sort_order: number
+          title: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          center_id?: string | null
+          city: string
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          instagram_url: string
+          is_published?: boolean
+          sort_order?: number
+          title?: string | null
+        }
+        Update: {
+          center_id?: string | null
+          city?: string
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          instagram_url?: string
+          is_published?: boolean
+          sort_order?: number
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "videos_center_id_fkey"
+            columns: ["center_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -711,6 +771,7 @@ export type Database = {
           title: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           age_max?: number | null
           age_min?: number | null
@@ -778,7 +839,7 @@ export type Database = {
     }
     Functions: {
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           display_name: string
