@@ -8,6 +8,22 @@ import festival from "@/assets/event-festival.jpg";
 import learning from "@/assets/category-languages.jpg";
 import development from "@/assets/category-development.jpg";
 import wildwood from "@/assets/wildwood.webp.asset.json";
+import coverWorld from "@/assets/event-cover-world.jpg";
+import coverErudite from "@/assets/event-cover-erudite.jpg";
+import coverSnowWhite from "@/assets/event-cover-snowwhite.jpg";
+import coverCircus from "@/assets/event-cover-circus.jpg";
+import coverNewYear from "@/assets/event-cover-newyear.jpg";
+import coverGnome from "@/assets/event-cover-gnome.jpg";
+import coverMath from "@/assets/event-cover-math.jpg";
+import coverScience from "@/assets/event-cover-science.jpg";
+import coverChess from "@/assets/event-cover-chess.jpg";
+
+// Distinct illustrations per recognisable event so listings never repeat one cover.
+const TITLE_COVERS: [RegExp, string][] = [
+  [/познание мира/i, coverWorld], [/юный эрудит/i, coverErudite], [/белоснежка/i, coverSnowWhite],
+  [/цирк/i, coverCircus], [/новогодняя программа|жантурин/i, coverNewYear], [/гном/i, coverGnome],
+  [/femo|математик/i, coverMath], [/science|ғылым|наук/i, coverScience], [/шахмат/i, coverChess],
+];
 
 export interface PhotographicPublication {
   title: string;
@@ -23,7 +39,8 @@ export default function PublicationPhoto({ publication, className = "", priority
   const [failedSource, setFailedSource] = useState<string | null>(null);
   const original = safeImageUrl(publication.image_url);
   const isWildwood = /ведьмин лес|wildwood/i.test(publication.title);
-  const thematic = /tyndamusic|концерт|оркестр/i.test(publication.title) ? concert
+  const titled = TITLE_COVERS.find(([re]) => re.test(publication.title))?.[1];
+  const thematic = titled ? titled : /tyndamusic|концерт|оркестр/i.test(publication.title) ? concert
     : publication.event_kind === "competition" ? learning
     : publication.event_kind === "masterclass" || publication.category === "masterclass" ? workshop
     : publication.event_kind === "show" ? theatre

@@ -72,7 +72,7 @@ export default function PublicationPage() {
   return (
     <main className="max-w-3xl mx-auto px-4 py-6">
       <Button variant="ghost" asChild className="mb-5">
-        <Link to={post?.category === "event" ? "/" : "/board"}><ArrowLeft size={16} /> {ui.back}</Link>
+        <Link to={post?.category === "event" ? "/news" : "/board"}><ArrowLeft size={16} /> {ui.back}</Link>
       </Button>
       {loading ? <Loader2 className="animate-spin text-primary mx-auto" /> : !post ? (
         <h1 className="text-xl font-black">{error ? ui.error : ui.missing}</h1>
