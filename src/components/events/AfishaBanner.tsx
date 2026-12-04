@@ -29,7 +29,7 @@ export default function AfishaBanner({ events, city }: { events: BannerEvent[]; 
         <PublicationPhoto publication={event} priority={index === 0} className="afisha-slide-photo" />
         <div className="afisha-slide-shade" />
         <div className="afisha-slide-content">
-          <span className="afisha-banner-label">{t("nav.events")} · {city}</span>
+          <span className="afisha-banner-label">{city}</span>
           <h2>{event.title}</h2>
           <p className="flex items-center gap-2"><CalendarDays size={16} />{formatEventDate(event.event_date, event.event_end_date, lang)}</p>
           {location && <p className="flex items-start gap-2"><MapPin size={16} className="shrink-0 mt-0.5" /><span>{location}</span></p>}

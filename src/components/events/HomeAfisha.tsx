@@ -10,14 +10,14 @@ import AfishaFilters, { EMPTY_EVENT_FILTERS } from "./AfishaFilters";
 import PublicationPhoto from "./PublicationPhoto";
 
 export default function HomeAfisha({ city }: { city: string }) {
-  const { lang, t } = useLanguage();
+  const { lang } = useLanguage();
   const { pubs, loading } = useCityData();
   const [filters, setFilters] = useState(EMPTY_EVENT_FILTERS);
   const events = upcomingCityEvents(pubs.filter(p => p.category === "event"), city);
   const active = filters.date !== "all" || filters.age || filters.price || filters.kind;
   const visible = events.filter(e => matchesEventFilters(e, filters));
   return <section className="home-afisha">
-    <div className="afisha-topline"><h1 className="text-2xl font-extrabold">{t("nav.events")} <span className="text-sm font-medium text-muted-foreground">· {city}</span></h1><Button asChild variant="link" size="sm"><Link to="/news">{lang === "ru" ? "Вся афиша" : lang === "kz" ? "Барлық афиша" : "All events"}<ArrowRight /></Link></Button></div>
+    <div className="afisha-topline"><h1 className="text-2xl font-extrabold">{city}</h1><Button asChild variant="link" size="sm"><Link to="/news">{lang === "ru" ? "Все события" : lang === "kz" ? "Барлық оқиғалар" : "All events"}<ArrowRight /></Link></Button></div>
     {loading ? <div className="flex justify-center py-12"><Loader2 className="animate-spin text-primary" /></div> : events.length ? <AfishaBanner events={events} city={city} /> : <div className="mx-4 py-8 border-y border-border text-center"><CalendarDays className="mx-auto mb-3 text-primary" /><p className="font-semibold">{lang === "ru" ? "Пока нет предстоящих событий" : lang === "kz" ? "Алдағы оқиғалар әзірге жоқ" : "No upcoming events yet"}</p><Button variant="link" asChild><Link to="/news?action=create">{lang === "ru" ? "Добавить событие" : lang === "kz" ? "Оқиға қосу" : "Add event"}</Link></Button></div>}
     <AfishaFilters value={filters} onChange={setFilters} />
     {active && <div className="px-4 mt-5">
