@@ -1,7 +1,7 @@
 # Publications for Aktau
-- [ ] Put photographic event banners first on the home page, followed by grouped filters and compact club directions.
-- [ ] Show publication photos consistently on Afisha, event detail pages, the catalog and the bulletin board, with thematic covers only when no original is supplied.
-- [ ] Verify guest filters, carousel navigation and photo rendering on desktop/mobile in RU/KZ.
+- [x] Put photographic event banners first on the home page, followed by grouped filters and compact club directions.
+- [x] Show publication photos consistently on Afisha, event detail pages, the catalog and the bulletin board, with thematic covers only when no original is supplied.
+- [x] Verify guest filters, carousel navigation and photo rendering on desktop/mobile in RU/KZ (23 tests passed; guest flows verified at 1280, 924 and 390 pixels).
 - [x] Add calendar saving on Afisha cards and event detail pages with supplied dates, times and addresses; verify exports and guest flow (19 tests and guest downloads passed).
 - [x] Harden OTP hashing, expiry, one-time use and atomic five-attempt verification.
 - [x] Add phone/IP request limits after confirmation of the database-based approach.

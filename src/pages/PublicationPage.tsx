@@ -12,6 +12,7 @@ import { formatEventDate } from "@/lib/events";
 import EventClubLink, { type EventClub } from "@/components/events/EventClubLink";
 import PhoneActions from "@/components/events/PhoneActions";
 import EventCalendarButton from "@/components/events/EventCalendarButton";
+import PublicationPhoto from "@/components/events/PublicationPhoto";
 
 interface Publication {
   id: string;
@@ -20,6 +21,7 @@ interface Publication {
   name: string;
   city: string;
   category: string;
+  event_kind?: string | null;
   phone?: string;
   event_date: string | null;
   event_end_date: string | null;
@@ -50,7 +52,7 @@ export default function PublicationPage() {
     const load = async () => {
       setLoading(true);
       setError(false);
-      const columns = "id,title,body,name,city,category,event_date,event_end_date,image_url,source_label,source_url,club_id,public_phone" + (user ? ",phone" : "");
+      const columns = "id,title,body,name,city,category,event_kind,event_date,event_end_date,image_url,source_label,source_url,club_id,public_phone" + (user ? ",phone" : "");
       const query = user ? supabase.from("announcements").select(columns) : supabase.from("announcements_public").select(columns);
       const { data, error: loadError } = await query.eq("id", id || "").maybeSingle();
       if (cancelled) return;
@@ -81,7 +83,7 @@ export default function PublicationPage() {
           {post.event_date && <p className="mt-3 font-bold text-primary">{formatEventDate(post.event_date, post.event_end_date, lang)}</p>}
           {post.category === "event" && <div className="mt-3"><EventCalendarButton event={post} /></div>}
           <p className="flex items-center gap-2 text-sm text-muted-foreground mt-3"><MapPin size={16} /> {post.city}</p>
-          {post.image_url && <img src={post.image_url} alt={post.title} className="w-full max-h-96 object-cover mt-5 rounded-lg" />}
+          <PublicationPhoto publication={post} priority className="publication-detail-photo mt-5 rounded-lg" />
           <p className="mt-5 text-base whitespace-pre-line">{post.body}</p>
           <PublicationSource label={post.source_label} url={post.source_url} />
           <div className="mt-5 pt-4 border-t border-border flex flex-wrap justify-between gap-3 text-sm font-bold">

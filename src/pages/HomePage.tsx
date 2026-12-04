@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import CatalogEvents from "@/components/CatalogEvents";
-import discoveryScene from "@/assets/discovery-brush.jpg";
+import HomeAfisha from "@/components/events/HomeAfisha";
 import photoCreativity from "@/assets/category-creativity.jpg";
 import photoSport from "@/assets/category-sport.jpg";
 import photoDevelopment from "@/assets/category-development.jpg";
@@ -835,42 +835,7 @@ const HomePage = ({ city, setCity }: HomePageProps) => {
         </div>
       )}
 
-      <section className="discovery-hero">
-        <img src={discoveryScene} alt="" width={1920} height={1024} className="discovery-photo" />
-        <div className="discovery-centers">
-          {popularClubs.slice(0, 2).map((club, i) => {
-            const name = tField(club.name_ru, club.name_kz, club.name_en);
-            const photo = safeImageUrl(club.avatar_url);
-            const labels = clubCategoryLabels(club.categories, t).slice(0, 2);
-            return i === 0 ? (
-              <Link key={club.id} to={`/club/${club.id}`} className="discovery-center featured">
-                <span className="featured-media">{photo ? <img src={photo} alt="" width={96} height={96} /> : <ClubInitialAvatar name={name} size="md" />}<span className="featured-badge">{lang === "ru" ? "Популярное" : lang === "kz" ? "Танымал" : "Popular"}</span></span>
-                <strong>{name}</strong>
-                {club.reviews_count > 0 && <span className="center-rating"><Star size={12} className="fill-current" />{Number(club.rating).toFixed(1)}<span>· {club.reviews_count} {t("club.reviews")}</span></span>}
-                <span className="center-meta">{[clubAge(club.age_min, club.age_max, lang), club.price_from > 0 ? clubPrice(club.price_from, club.price_currency, lang) : null].filter(Boolean).join(" · ")}</span>
-                {labels.length > 0 && <span className="center-tags">{labels.map(l => <span key={l.id}>{l.label}</span>)}</span>}
-              </Link>
-            ) : (
-              <Link key={club.id} to={`/club/${club.id}`} className="discovery-center compact">
-                <span className="flex items-center gap-3">{photo ? <img src={photo} alt="" width={40} height={40} className="w-10 h-10 rounded-xl object-cover" /> : <ClubInitialAvatar name={name} size="sm" />}<span className="min-w-0"><strong>{name}</strong>{labels[0] && <small>{labels[0].label}</small>}</span></span>
-                <span className="center-wa"><MessageCircle size={14} />{lang === "ru" ? "Написать в WhatsApp" : lang === "kz" ? "WhatsApp-қа жазу" : "Message on WhatsApp"}</span>
-              </Link>
-            );
-          })}
-        </div>
-        <div className="discovery-content">
-          <span className="hero-eyebrow"><Sparkles size={14} />BalaHub · {lang === "ru" ? "Детство с интересом" : lang === "kz" ? "Қызықты балалық шақ" : "A world to discover"}</span>
-          <h1>{lang === "ru" ? "Кружки, секции и афиша для детей" : lang === "kz" ? "Балаларға арналған үйірмелер мен афиша" : "Kids’ clubs, activities and events"}<span>{city}</span></h1>
-          <p>{lang === "ru" ? "Сравнивайте центры по возрасту, адресу и цене. Свяжитесь с ними напрямую в WhatsApp." : lang === "kz" ? "Орталықтарды жас, мекенжай және баға бойынша салыстырыңыз. WhatsApp арқылы тікелей хабарласыңыз." : "Compare centers by age, location and price. Get in touch directly on WhatsApp."}</p>
-          <form className="discovery-search" onSubmit={e => { e.preventDefault(); navigate(searchHref(selectedCategory || "")); }}>
-            <label className="search-field grow"><span>{lang === "ru" ? "Что ищете" : lang === "kz" ? "Не іздейсіз" : "Looking for"}</span><input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder={lang === "ru" ? "Рисование, танцы, логопед…" : lang === "kz" ? "Сурет, би, логопед…" : "Art, dance, speech…"} /></label>
-            <label className="search-field"><span>{t("age.label").replace(/:$/, "")}</span><select value={ageFilter} onChange={e => setAgeFilter(e.target.value as typeof ageFilter)}><option value="all">{t("age.any")}</option><option value="0-3">{t("age.0_3")}</option><option value="3-7">{t("age.3_7")}</option><option value="7-12">{t("age.7_12")}</option><option value="12+">{t("age.12_plus")}</option></select></label>
-            <label className="search-field"><span>{lang === "ru" ? "Направление" : lang === "kz" ? "Бағыт" : "Category"}</span><select value={selectedCategory || ""} onChange={e => setSelectedCategory(e.target.value || null)}><option value="">{lang === "ru" ? "Любое" : lang === "kz" ? "Кез келген" : "Any"}</option>{categoryIds.map(id => <option key={id} value={id}>{t(`cat.${id}` as TranslationKey)}</option>)}</select></label>
-            <Button type="submit"><Search />{t("home.find")}</Button>
-          </form>
-          <div className="hero-facts"><div><strong>{loadingClubs ? "—" : clubs.length}</strong><span>{lang === "ru" ? "центров в городе" : lang === "kz" ? "қаладағы орталық" : "centers in the city"}</span></div><div><strong>{categoryIds.length}</strong><span>{lang === "ru" ? "направление" : lang === "kz" ? "бағыт" : "categories"}</span></div><div><strong>0 ₸</strong><span>{lang === "ru" ? "для родителей" : lang === "kz" ? "ата-аналарға" : "for parents"}</span></div></div>
-        </div>
-      </section>
+      <HomeAfisha city={city} />
       {/* Categories */}
       <section className="category-section px-4 mt-8">
         <div className="flex items-center justify-between gap-3 mb-5"><h2 className="section-title">{lang === "ru" ? "Направления" : lang === "kz" ? "Бағыттар" : "Categories"}</h2><Button variant="link" onClick={() => setShowAllCategories(!showAllCategories)} className="text-xs px-0">{showAllCategories ? (lang === "ru" ? "Свернуть" : lang === "kz" ? "Жасыру" : "Show less") : (lang === "ru" ? `Все ${categoryIds.length} направление` : lang === "kz" ? `Барлық ${categoryIds.length} бағыт` : `All ${categoryIds.length} categories`)}<ArrowRight /></Button></div>
@@ -981,6 +946,15 @@ const HomePage = ({ city, setCity }: HomePageProps) => {
           })}
         </div>
       </section>
+
+      <div className="px-4">
+          <form className="discovery-search !max-w-none !mt-5" onSubmit={e => { e.preventDefault(); navigate(searchHref(selectedCategory || "")); }}>
+            <label className="search-field grow"><span>{lang === "ru" ? "Что ищете" : lang === "kz" ? "Не іздейсіз" : "Looking for"}</span><input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder={lang === "ru" ? "Рисование, танцы, логопед…" : lang === "kz" ? "Сурет, би, логопед…" : "Art, dance, speech…"} /></label>
+            <label className="search-field"><span>{t("age.label").replace(/:$/, "")}</span><select value={ageFilter} onChange={e => setAgeFilter(e.target.value as typeof ageFilter)}><option value="all">{t("age.any")}</option><option value="0-3">{t("age.0_3")}</option><option value="3-7">{t("age.3_7")}</option><option value="7-12">{t("age.7_12")}</option><option value="12+">{t("age.12_plus")}</option></select></label>
+            <label className="search-field"><span>{lang === "ru" ? "Направление" : lang === "kz" ? "Бағыт" : "Category"}</span><select value={selectedCategory || ""} onChange={e => setSelectedCategory(e.target.value || null)}><option value="">{lang === "ru" ? "Любое" : lang === "kz" ? "Кез келген" : "Any"}</option>{categoryIds.map(id => <option key={id} value={id}>{t(`cat.${id}` as TranslationKey)}</option>)}</select></label>
+            <Button type="submit"><Search />{t("home.find")}</Button>
+          </form>
+      </div>
 
       <div className="catalog-shortcuts mt-6 space-y-4"><SectionLinks /><CollectionsCarousel /></div>
 

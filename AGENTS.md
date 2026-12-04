@@ -18,6 +18,7 @@
 - Event calendar exports share `src/lib/eventCalendar.ts` and `EventCalendarButton`: use UTC timed entries or exclusive-end all-day dates, explicit labelled venue lines, and no invented end times so phone calendars preserve supplied details.
 
 - Afisha filters (date/age/price/kind) live in `matchesEventFilters` in `src/lib/events.ts` so Aktau-day logic is shared and tested.
+- Afisha uses a city-event carousel before labelled date/age/price/kind controls and compact club directions; shared PublicationPhoto preserves originals and labels thematic fallback covers so imagery never implies an official event poster or changes stored publication data.
 - Collections (`collections` table) are resolved client-side by `resolveCollection` in `src/lib/collections.ts` (rule_json or manual ids); empty collections are never shown.
 - Deals are announcements with category `promo`/`trial`; a DB trigger forces partner deals to `is_approved=false` and only admins set `is_approved`/`is_promoted`; public reads require `is_approved`.
 - Public SELECT policies must not call `has_role` (anon cannot execute it); admin access goes in separate authenticated policies.

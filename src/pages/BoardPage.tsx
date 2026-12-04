@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 import PhoneActions from "@/components/events/PhoneActions";
 import AuthModal from "@/components/AuthModal";
 import { usePublicationCreate } from "@/hooks/usePublicationCreate";
+import PublicationPhoto from "@/components/events/PublicationPhoto";
 
 interface Announcement {
   id: string;
@@ -325,7 +326,7 @@ const BoardPage = ({ city }: { city: string }) => {
   };
 
   return (
-    <div className="pb-32 max-w-3xl mx-auto">
+    <div className="pb-32 max-w-6xl mx-auto">
       <AuthModal open={authOpen} onClose={closeAuth} redirectTo="/board?action=create" />
       <div className="px-5 pt-8 pb-6 mb-5 bg-muted/70 flex items-center justify-between gap-3">
         <div>
@@ -367,7 +368,7 @@ const BoardPage = ({ city }: { city: string }) => {
         </div>
       </div>
 
-      <div className="px-4 space-y-3">
+      <div className="px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {loading && (
           <div className="flex justify-center py-10"><Loader2 className="animate-spin text-primary" /></div>
         )}
@@ -390,7 +391,9 @@ const BoardPage = ({ city }: { city: string }) => {
           const cat = categories.find((c) => c.value === a.category);
           const isOwner = user && a.user_id === user.id;
           return (
-            <div key={a.id} className="cartoon-card p-4">
+            <div key={a.id} className="cartoon-card overflow-hidden">
+              <Link to={`/publication/${a.id}`} tabIndex={-1} aria-hidden="true"><PublicationPhoto publication={a} className="afisha-card-photo" /></Link>
+              <div className="p-4">
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-yellow-light">
                   {cat?.emoji} {cat?.label || a.category}
@@ -409,11 +412,8 @@ const BoardPage = ({ city }: { city: string }) => {
                   </div>
                 )}
               </div>
-              {a.image_url && (
-                <img src={a.image_url} alt={a.title} className="w-full max-h-72 object-cover rounded-xl mb-2" />
-              )}
               <h3 className="font-black text-base"><Link to={`/publication/${a.id}`} className="hover:underline">{a.title}</Link></h3>
-              <p className="text-sm mt-2 whitespace-pre-line font-medium">{a.body}</p>
+              <p className="text-sm text-muted-foreground mt-2 whitespace-pre-line font-medium line-clamp-3">{a.body}</p>
               <PublicationSource label={a.source_label} url={a.source_url} />
               <PhoneActions phone={a.public_phone} />
               <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
@@ -423,6 +423,7 @@ const BoardPage = ({ city }: { city: string }) => {
                     <Phone size={12} /> {a.phone}
                   </a>
                 )}
+              </div>
               </div>
             </div>
           );

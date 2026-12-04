@@ -1,13 +1,16 @@
 import SectionLinks from "@/components/sections/SectionLinks";
+import AfishaBanner from "@/components/events/AfishaBanner";
+import AfishaFilters from "@/components/events/AfishaFilters";
+import PublicationPhoto from "@/components/events/PublicationPhoto";
+import ClubDirections from "@/components/ClubDirections";
 import { useEffect, useState } from "react";
 import { Plus, Loader2, Calendar as CalendarIcon, MapPin, Phone, Pencil, Trash2, ImagePlus, X, ChevronDown, Search } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import CityPickerSheet from "@/components/CityPickerSheet";
-import { upcomingCityEvents, formatEventDate, eventInput, eventInputToIso, matchesEventFilters, EVENT_KINDS, AGE_FILTERS, type EventFilters, type DateFilter } from "@/lib/events";
+import { upcomingCityEvents, formatEventDate, eventInput, eventInputToIso, matchesEventFilters, type EventFilters } from "@/lib/events";
 import EventClubLink, { type EventClub } from "@/components/events/EventClubLink";
 import PhoneActions from "@/components/events/PhoneActions";
 import EventCalendarButton from "@/components/events/EventCalendarButton";
-import { KIND_LABELS } from "@/components/events/eventLabels";
 import { toast } from "@/hooks/use-toast";
 import BrandLogo from "@/components/BrandLogo";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -98,10 +101,6 @@ const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) =>
   const [filters, setFilters] = useState<EventFilters>(EMPTY_FILTERS);
   const fui = FILTER_UI[lang] || FILTER_UI.ru;
   const visible = events.filter((e) => matchesEventFilters(e, filters));
-  const chip = (active: boolean, label: string, onClick: () => void, key: string) => (
-    <button key={key} type="button" onClick={onClick} aria-pressed={active}
-      className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-black border whitespace-nowrap ${active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border"}`}>{label}</button>
-  );
 
   const load = async () => {
     setLoading(true);
@@ -272,26 +271,15 @@ const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) =>
             })),
         }}
       />
-      <section className="afisha-heading"><div><span className="hero-eyebrow">BalaHub · {city}</span><h1>{t("nav.events")}</h1><p>{lang === "ru" ? "Маленькие открытия. Большие впечатления." : lang === "kz" ? "Кішкентай жаңалықтар. Үлкен әсерлер." : "Little discoveries. Big memories."}</p></div><Button onClick={openPostForm}><Plus />{ui.add}</Button></section>
-
+      <div className="afisha-topline"><h1 className="text-2xl font-extrabold">{t("nav.events")} <span className="text-sm font-medium text-muted-foreground">· {city}</span></h1><Button size="sm" onClick={openPostForm}><Plus />{ui.add}</Button></div>
+      {!loading && <AfishaBanner events={events} city={city} />}
+      <AfishaFilters value={filters} onChange={setFilters} />
+      <ClubDirections city={city} />
       <div className="mt-4"><SectionLinks /></div>
-
-      {/* Filters */}
-      {!loading && events.length > 0 && (
-        <div className="mt-4 space-y-2">
-          {[
-            (["all", "today", "weekend", "week"] as DateFilter[]).map((d) => chip(filters.date === d, fui[d], () => setFilters({ ...filters, date: d }), d)),
-            AGE_FILTERS.map((a) => chip(filters.age === a, a === "12+" ? `12+ ${fui.years}` : `${a.replace("-", "–")} ${fui.years}`, () => setFilters({ ...filters, age: filters.age === a ? null : a }), a)),
-            (["free", "paid"] as const).map((p) => chip(filters.price === p, fui[p], () => setFilters({ ...filters, price: filters.price === p ? null : p }), p)),
-            EVENT_KINDS.map((k) => chip(filters.kind === k, KIND_LABELS[k][lang] || KIND_LABELS[k].ru, () => setFilters({ ...filters, kind: filters.kind === k ? null : k }), k)),
-          ].map((row, i) => (
-            <div key={i} className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">{row}</div>
-          ))}
-        </div>
-      )}
 
       {/* Events list */}
       <div className="px-4 mt-5">
+        {!loading && events.length > 0 && <div className="flex items-center justify-between mb-4"><h2 className="text-xl font-bold">{lang === "ru" ? "Все события" : lang === "kz" ? "Барлық оқиғалар" : "All events"}</h2><span className="text-sm text-muted-foreground">{visible.length}</span></div>}
         {loading && (
           <div className="flex justify-center py-10"><Loader2 className="animate-spin text-primary" /></div>
         )}
@@ -333,9 +321,7 @@ const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) =>
                   className="cartoon-card overflow-hidden animate-slide-up"
                   style={{ animationDelay: `${i * 0.06}s`, animationFillMode: "both" }}
                 >
-                  {e.image_url && (
-                    <img src={e.image_url} alt={e.title} className="w-full h-40 object-cover" />
-                  )}
+                  <Link to={`/publication/${e.id}`} tabIndex={-1} aria-hidden="true"><PublicationPhoto publication={e} className="afisha-card-photo" /></Link>
                   <div className="p-4">
                     <div className="flex items-start justify-between gap-2">
                       {e.event_date && (
@@ -355,7 +341,11 @@ const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) =>
                       )}
                     </div>
                     <h3 className="font-black text-base leading-snug"><Link to={`/publication/${e.id}`} className="hover:underline">{e.title}</Link></h3>
-                    <p className={`text-sm mt-2 whitespace-pre-line font-medium ${expanded[e.id] ? "" : "line-clamp-4"}`}>{e.body}</p>
+                    <div className="flex gap-2 flex-wrap mt-2 text-xs font-semibold">
+                      {(e.age_min != null || e.age_max != null) && <span className="rounded-md bg-muted px-2 py-1">{e.age_min != null && e.age_max != null ? `${e.age_min}–${e.age_max}` : e.age_min != null ? `${e.age_min}+` : `0–${e.age_max}`} {fui.years}</span>}
+                      {(e.is_free != null || (e.price_from ?? 0) > 0) && <span className="rounded-md bg-primary/10 text-primary px-2 py-1">{e.is_free ? fui.free : (e.price_from ?? 0) > 0 ? `${e.price_from?.toLocaleString("ru-RU")} ₸` : fui.paid}</span>}
+                    </div>
+                    <p className={`text-sm text-muted-foreground mt-2 whitespace-pre-line font-medium ${expanded[e.id] ? "" : "line-clamp-2"}`}>{e.body}</p>
                     {e.body && e.body.length > 180 && (
                       <button
                         onClick={() => setExpanded((s) => ({ ...s, [e.id]: !s[e.id] }))}

@@ -5,7 +5,7 @@ import { KIND_LABELS } from "@/components/events/eventLabels";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useCityData, resolvedCollections } from "@/hooks/useCityData";
 import { pick } from "@/lib/publicData";
-import { safeImageUrl } from "@/lib/safeUrl";
+import PublicationPhoto from "@/components/events/PublicationPhoto";
 
 const WEEKDAYS: Record<string, string[]> = {
   ru: ["вс", "пн", "вт", "ср", "чт", "пт", "сб"],
@@ -43,7 +43,6 @@ export default function CatalogEvents({ city }: { city: string }) {
             const day = e.event_date ? aktauDate(e.event_date) : null;
             const dd = day ? Number(day.split("-")[2]) : null;
             const weekday = day ? (WEEKDAYS[lang] || WEEKDAYS.ru)[new Date(`${day}T12:00:00Z`).getUTCDay()] : "";
-            const image = safeImageUrl(e.image_url);
             const kind = (e.event_kind || "other") as EventKind;
             const price = e.is_free ? ui.free : (e.price_from ?? 0) > 0 ? `${ui.from} ${(e.price_from as number).toLocaleString("ru-RU")} ₸` : null;
             return (
@@ -59,7 +58,7 @@ export default function CatalogEvents({ city }: { city: string }) {
                   <h3>{e.title}</h3>
                   <span className="event-when">{formatEventDate(e.event_date, e.event_end_date, lang)}{e.name ? ` · ${e.name}` : ""}</span>
                 </span>
-                {image && <img src={image} alt="" loading="lazy" className="event-photo" />}
+                <PublicationPhoto publication={e} className="catalog-event-photo" />
                 <span className="event-more">{ui.more}</span>
               </Link>
             );
