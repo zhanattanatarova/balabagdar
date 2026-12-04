@@ -33,7 +33,7 @@ export default function CatalogEvents({ city }: { city: string }) {
     <section className="catalog-events">
       <div className="section-head">
         <h2 className="section-title">{ui.title}</h2>
-        <Link to="/" className="section-link">{ui.all}<ArrowRight size={16} /></Link>
+        <Link to="/news" className="section-link">{ui.all}<ArrowRight size={16} /></Link>
       </div>
       <div className="week-grid">
         <div className="space-y-3">

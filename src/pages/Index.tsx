@@ -17,6 +17,11 @@ import { useLanguage } from "@/hooks/useLanguage";
 
 type L = { ru: string; kz: string; en: string };
 const seoByPath: Record<string, { title: L; description: L; path: string }> = {
+  "/": {
+    title: { ru: "BalaHub — кружки и детская афиша Казахстана", kz: "BalaHub — үйірмелер мен балалар афишасы", en: "BalaHub — kids' clubs and events in Kazakhstan" },
+    description: { ru: "Детская афиша, кружки и центры вашего города на BalaHub.", kz: "BalaHub сайтында қалаңыздың балалар афишасы, үйірмелері мен орталықтары.", en: "Discover kids' events, clubs and centers in your city on BalaHub." },
+    path: "/",
+  },
   "/clubs": {
     title: { ru: "BalaHub — детские кружки и центры Казахстана", kz: "BalaHub — балалар үйірмелері мен орталықтары", en: "BalaHub — kids' clubs and centers in Kazakhstan" },
     description: { ru: "Найдите детские кружки, секции и специалистов в 35 городах Казахстана.", kz: "Қазақстанның 35 қаласындағы балалар үйірмелері мен мамандарын табыңыз.", en: "Find kids' clubs, activities and specialists in 35 cities across Kazakhstan." },
@@ -52,12 +57,13 @@ const Index = () => {
     switch (location.pathname) {
       case "/map": return <MapPage city={city} />;
       case "/clubs": return <HomePage city={city} setCity={setCity} />;
+      case "/news": return <NewsPage city={city} setCity={setCity} />;
       case "/board": return <BoardPage city={city} />;
       case "/profile": return <ProfilePage />;
       case "/notifications": return <NotificationsPage />;
       case "/dashboard": return <CenterAuthGate><ClubDashboard /></CenterAuthGate>;
       case "/club/edit": return <CenterAuthGate><ClubEditPage /></CenterAuthGate>;
-      default: return <NewsPage city={city} setCity={setCity} />;
+      default: return <HomePage city={city} setCity={setCity} />;
     }
   };
 

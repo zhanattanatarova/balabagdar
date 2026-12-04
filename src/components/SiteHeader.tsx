@@ -13,7 +13,7 @@ export default function SiteHeader() {
   const { pathname } = useLocation();
   const [city, setCity] = useSelectedCity();
   const [open, setOpen] = useState(false);
-  const links = [{ to: "/clubs", label: t("nav.home") }, { to: "/map", label: t("nav.map") }, { to: "/", label: t("nav.events") }, { to: "/collections", label: lang === "ru" ? "Подборки" : lang === "kz" ? "Топтамалар" : "Collections" }, { to: "/board", label: t("nav.board") }];
+  const links = [{ to: "/", label: t("nav.home") }, { to: "/map", label: t("nav.map") }, { to: "/news", label: t("nav.events") }, { to: "/collections", label: lang === "ru" ? "Подборки" : lang === "kz" ? "Топтамалар" : "Collections" }, { to: "/board", label: t("nav.board") }];
   return <header className="site-header">
     <div className="site-header-inner">
       <Link to="/" className="flex items-center shrink-0" aria-label="BalaHub"><BrandLogo size="sm" framed={false} className="h-auto w-28 sm:w-32" /></Link>

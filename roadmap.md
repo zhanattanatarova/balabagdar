@@ -1,4 +1,7 @@
 # Publications for Aktau
+- [ ] Make the home page the default and keep Afisha separate, without its banner or club directions.
+- [ ] Replace repeated event fallback covers with distinct labelled illustrations and remove the orchestra concert from public listings.
+- [ ] Verify guest navigation, filters and photos on desktop/mobile.
 - [x] Put photographic event banners first on the home page, followed by grouped filters and compact club directions.
 - [x] Show publication photos consistently on Afisha, event detail pages, the catalog and the bulletin board, with thematic covers only when no original is supplied.
 - [x] Verify guest filters, carousel navigation and photo rendering on desktop/mobile in RU/KZ (23 tests passed; guest flows verified at 1280, 924 and 390 pixels).

@@ -1,8 +1,6 @@
 import SectionLinks from "@/components/sections/SectionLinks";
-import AfishaBanner from "@/components/events/AfishaBanner";
 import AfishaFilters from "@/components/events/AfishaFilters";
 import PublicationPhoto from "@/components/events/PublicationPhoto";
-import ClubDirections from "@/components/ClubDirections";
 import { useEffect, useState } from "react";
 import { Plus, Loader2, Calendar as CalendarIcon, MapPin, Phone, Pencil, Trash2, ImagePlus, X, ChevronDown, Search } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
@@ -247,7 +245,7 @@ const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) =>
       <SEO
         title={(lang === "kz" ? `${city} балалар афишасы | BalaHub` : lang === "en" ? `Kids events in ${city} | BalaHub` : `Детская афиша ${city} | BalaHub`).slice(0, 60)}
         description={`Афиша детских событий, мастер-классов и праздников в городе ${city}. Актуальные даты, описание и контакты организаторов.`.slice(0, 159)}
-        path="/"
+        path="/news"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ItemList",
@@ -272,9 +270,7 @@ const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) =>
         }}
       />
       <div className="afisha-topline"><h1 className="text-2xl font-extrabold">{t("nav.events")} <span className="text-sm font-medium text-muted-foreground">· {city}</span></h1><Button size="sm" onClick={openPostForm}><Plus />{ui.add}</Button></div>
-      {!loading && <AfishaBanner events={events} city={city} />}
       <AfishaFilters value={filters} onChange={setFilters} />
-      <ClubDirections city={city} />
       <div className="mt-4"><SectionLinks /></div>
 
       {/* Events list */}
@@ -376,7 +372,7 @@ const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) =>
         )}
       </div>
 
-      <AuthModal open={authOpen} onClose={closeAuth} redirectTo="/?action=create" />
+      <AuthModal open={authOpen} onClose={closeAuth} redirectTo="/news?action=create" />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">

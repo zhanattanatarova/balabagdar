@@ -7,10 +7,10 @@ const BottomNav = () => {
   const { t } = useLanguage();
 
   const tabs = [
-    { path: "/clubs", icon: Home, label: t("nav.home") },
+    { path: "/", icon: Home, label: t("nav.home") },
     { path: "/map", icon: Building2, label: t("nav.map") },
     { path: "/board", icon: Megaphone, label: t("nav.board") },
-    { path: "/", icon: Calendar, label: t("nav.events") },
+    { path: "/news", icon: Calendar, label: t("nav.events") },
     { path: "/profile", icon: User, label: t("nav.profile") },
   ];
 
