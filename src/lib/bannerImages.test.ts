@@ -10,7 +10,7 @@ describe("banner image quality", () => {
   });
   it("supplies three WebP resolutions for each of the five illustrations", () => {
     const titles = ["Белоснежка", "Цирк", "Steppe Science", "FEMO", "Юный эрудит"];
-    const covers = titles.map(title => bannerIllustration(title));
+    const covers = titles.map(title => bannerIllustration(title, title === "Цирк" ? "show" : undefined));
     expect(new Set(covers.map(cover => cover.src)).size).toBe(5);
     for (const cover of covers) {
       expect(cover.srcSet).toContain("800.webp 800w");

@@ -1,8 +1,8 @@
 # Publications for Aktau
-- [ ] Audit all five home-banner source dimensions and replace undersized illustrations with sharp wide originals.
-- [ ] Add responsive WebP variants, native-size poster containment and left-only shading without redesign.
-- [ ] Verify all slides on retina desktop/mobile and report undersized sources.
-- [ ] Replace repeated Board announcement illustrations with distinct images and verify the public list.
+- [x] Audit all five home-banner source dimensions and replace undersized illustrations with sharp wide originals (500×329/330 → generated 3168×1344, WebP retina 2400×1050).
+- [x] Add responsive WebP variants, native-size poster containment and left-only shading without redesign.
+- [x] Verify all slides on retina desktop/mobile and report undersized sources (1440/1280/794/390; native poster containment exercised without changing records).
+- [x] Replace repeated Board announcement illustrations with distinct images and verify the public list (five unique covers at 1280/390, preserved originals and illustration labels).
 - [x] Share count declension across centers, events and reviews.
 - [x] Hide public collections with fewer than three items.
 - [x] Keep only the main event filters on home; remove duplicate discovery controls.

@@ -17,6 +17,7 @@ import coverGnome from "@/assets/event-cover-gnome.jpg";
 import coverMath from "@/assets/event-cover-math.jpg";
 import coverScience from "@/assets/event-cover-science.jpg";
 import coverChess from "@/assets/event-cover-chess.jpg";
+import { announcementIllustration } from "@/lib/announcementImages";
 
 // Distinct illustrations per recognisable event so listings never repeat one cover.
 const TITLE_COVERS: [RegExp, string][] = [
@@ -40,11 +41,12 @@ export default function PublicationPhoto({ publication, className = "", priority
   const original = safeImageUrl(publication.image_url);
   const isWildwood = /ведьмин лес|wildwood/i.test(publication.title);
   const titled = TITLE_COVERS.find(([re]) => re.test(publication.title))?.[1];
-  const thematic = titled ? titled : /tyndamusic|концерт|оркестр/i.test(publication.title) ? concert
+  const announcement = publication.category !== "event" ? announcementIllustration(publication.title) : undefined;
+  const thematic = announcement || (titled ? titled : /tyndamusic|концерт|оркестр/i.test(publication.title) ? concert
     : publication.event_kind === "competition" ? learning
     : publication.event_kind === "masterclass" || publication.category === "masterclass" ? workshop
     : publication.event_kind === "show" ? theatre
-    : publication.event_kind === "holiday" ? festival : development;
+    : publication.event_kind === "holiday" ? festival : development);
   const source = original || (isWildwood ? wildwood.url : null);
   const isIllustration = !source || failedSource === source;
   return (
