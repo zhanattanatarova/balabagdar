@@ -127,6 +127,13 @@
       "when": 1796367731835,
       "tag": "0017_create_instagram_videos",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796368481075,
+      "tag": "0018_restrict_video_cover_reads_to_published_videos",
+      "breakpoints": true
     }
   ]
 }
