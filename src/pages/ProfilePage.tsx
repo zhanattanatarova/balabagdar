@@ -85,6 +85,20 @@ const ProfilePage = () => {
           </button>
         )}
 
+        {user && role === "admin" && (
+          <button onClick={() => navigate("/admin")}
+            className="w-full flex items-center gap-3 bg-primary rounded-2xl p-3.5 mb-3 text-left cartoon-card border-primary">
+            <div className="w-10 h-10 rounded-xl bg-primary-foreground/20 flex items-center justify-center shrink-0">
+              <Building2 size={18} className="text-primary-foreground" />
+            </div>
+            <div className="flex-1">
+              <p className="font-black text-sm text-primary-foreground">Админка</p>
+              <p className="text-[10px] text-primary-foreground/70 font-bold">Центры, пользователи, публикации</p>
+            </div>
+            <ChevronRight size={16} className="text-primary-foreground shrink-0" />
+          </button>
+        )}
+
         {user && role === "club_owner" && (
           <button onClick={() => navigate("/dashboard")}
             className="w-full flex items-center gap-3 bg-secondary rounded-2xl p-3.5 mb-3 text-left cartoon-card border-secondary">

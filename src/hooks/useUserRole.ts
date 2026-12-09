@@ -8,6 +8,7 @@ export const useUserRole = () => {
   const { user } = useAuth();
   const [role, setRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
+  const [checkedFor, setCheckedFor] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) {
@@ -43,6 +44,7 @@ export const useUserRole = () => {
       }
 
       setRole(picked);
+      setCheckedFor(user.id);
       setLoading(false);
     };
 
@@ -67,5 +69,5 @@ export const useUserRole = () => {
     return null;
   };
 
-  return { role, loading, assignRole };
+  return { role, loading: loading || (!!user && checkedFor !== user.id), assignRole };
 };

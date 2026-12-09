@@ -59,6 +59,7 @@ const AuthModal = ({ open, onClose, redirectTo, defaultRegisterRole = "parent" }
     if (open && user && !roleLoading) {
       onClose();
       if (redirectTo) navigate(redirectTo);
+      else if (role === "admin") navigate("/admin");
       else if (role === "club_owner") navigate("/dashboard");
     }
   }, [user, role, roleLoading, open, redirectTo]);
