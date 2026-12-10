@@ -1,4 +1,7 @@
 # Publications for Aktau
+- [x] Replace repeated Afisha fallback illustrations with unique event-specific covers, preserving original posters.
+- [x] Regenerate illustrations featuring Kazakh-looking children where children are shown, without changing layout.
+- [x] Verify unique covers and guest rendering on desktop and mobile (12 unique loaded covers at both sizes; five focused tests passed).
 - [x] Restore original banner illustrations, apply conservative sharpening without regenerating subjects, and distinguish event-specific covers before generic kinds.
 - [x] Audit all five home-banner source dimensions and replace undersized illustrations with sharp wide originals (500×329/330 → generated 3168×1344, WebP retina 2400×1050).
 - [x] Add responsive WebP variants, native-size poster containment and left-only shading without redesign.
