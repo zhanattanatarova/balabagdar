@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "video_covers_read" ON storage.objects;
