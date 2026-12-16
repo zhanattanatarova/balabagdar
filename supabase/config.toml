@@ -1,4 +1,4 @@
-project_id = "zeitvmduhywhamhcaheh"
+project_id = "selmqkygsfzxzrkfwfaj"
 
 [functions.notify-owner-booking]
 verify_jwt = false
