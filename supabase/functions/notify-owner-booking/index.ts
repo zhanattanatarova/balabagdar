@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { telegramConfigured, telegramRequest } from "../_shared/telegram.ts";
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/telegram";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -17,12 +17,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    const TELEGRAM_API_KEY = Deno.env.get("TELEGRAM_API_KEY");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    if (!LOVABLE_API_KEY || !TELEGRAM_API_KEY) {
-      throw new Error("Telegram gateway credentials missing");
+    if (!telegramConfigured()) {
+      throw new Error("Telegram is not configured");
     }
 
     const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
@@ -76,19 +74,11 @@ Deno.serve(async (req) => {
       (booking.message ? `💬 ${booking.message}\n` : "") +
       `\nОткройте дашборд, чтобы подтвердить.`;
 
-    const tgRes = await fetch(`${GATEWAY_URL}/sendMessage`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "X-Connection-Api-Key": TELEGRAM_API_KEY,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    const tgRes = await telegramRequest("sendMessage", {
         chat_id: match.telegram_chat_id,
         text,
         parse_mode: "HTML",
-      }),
-    });
+      });
 
     if (!tgRes.ok) {
       const body = await tgRes.text();

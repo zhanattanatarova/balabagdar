@@ -1,11 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { telegramConfigured, telegramRequest } from "../_shared/telegram.ts";
 import { hashCode, hashIp, INVALID_CODE, normalizePhone } from "../_shared/otp.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/telegram";
 
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -13,14 +13,8 @@ function json(status: number, body: unknown) {
 const invalid = (remaining = 0) => json(200, { error: INVALID_CODE, remaining_attempts: remaining });
 
 async function notifyPasswordChanged(chatId: string | null) {
-  const lovableKey = Deno.env.get("LOVABLE_API_KEY");
-  const telegramKey = Deno.env.get("TELEGRAM_API_KEY");
-  if (!chatId || !lovableKey || !telegramKey) return;
-  const res = await fetch(`${GATEWAY_URL}/sendMessage`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": telegramKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text: "🔐 Пароль изменён. Если это были не вы, сразу восстановите пароль в BalaHub." }),
-  });
+  if (!chatId || !telegramConfigured()) return;
+  const res = await telegramRequest("sendMessage", { chat_id: chatId, text: "🔐 Пароль изменён. Если это были не вы, сразу восстановите пароль в BalaHub." });
   if (!res.ok) console.error(`Password notice failed [${res.status}]: ${await res.text()}`);
 }
 

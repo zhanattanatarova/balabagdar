@@ -1,37 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { telegramApi } from "../_shared/telegram.ts";
 import { generateCode, hashCode, normalizePhone, OTP_MAX_ATTEMPTS, OTP_RESEND_SECONDS } from "../_shared/otp.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
-
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/telegram";
-
-async function telegramApi(method: string, body: Record<string, unknown> = {}) {
-  const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-  if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
-
-  const TELEGRAM_API_KEY = Deno.env.get("TELEGRAM_API_KEY");
-  if (!TELEGRAM_API_KEY) throw new Error("TELEGRAM_API_KEY is not configured");
-
-  const res = await fetch(`${GATEWAY_URL}/${method}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${LOVABLE_API_KEY}`,
-      "X-Connection-Api-Key": TELEGRAM_API_KEY,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-
-  const data = await res.json();
-  if (!res.ok || data?.ok === false) {
-    throw new Error(`Telegram ${method} failed [${res.status}]: ${JSON.stringify(data)}`);
-  }
-
-  return data;
-}
 
 async function getBotInfo() {
   try {
