@@ -48,3 +48,7 @@
 - [x] Create admin-only video management and cover storage with public published reads.
 - [x] Add city and center video strips, hidden when empty, maximum six items.
 - [x] Verify access rules, admin workflow and desktop/mobile rendering (temporary admin and guest; test records/covers removed).
+
+# Center catalog
+- [x] Add visible advanced catalog filters and a separate centers page.
+- [x] Verify filtering, reset, URL persistence and mobile layout (six focused tests; guest desktop/mobile; live pediatrician results).

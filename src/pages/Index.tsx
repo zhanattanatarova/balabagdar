@@ -56,7 +56,7 @@ const Index = () => {
   const renderPage = () => {
     switch (location.pathname) {
       case "/map": return <MapPage city={city} />;
-      case "/clubs": return <HomePage city={city} setCity={setCity} />;
+      case "/clubs": return <MapPage city={city} />;
       case "/news": return <NewsPage city={city} setCity={setCity} />;
       case "/board": return <BoardPage city={city} />;
       case "/profile": return <ProfilePage />;

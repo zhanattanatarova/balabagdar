@@ -4,8 +4,11 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapPin, Star, Phone, ExternalLink, Loader2, Navigation, Map as MapIcon, ArrowRight, Search, X } from "lucide-react";
-import { Link } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { Link, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import CatalogFilters from "@/components/CatalogFilters";
+import { matchesCatalogFilters, sortCatalog } from "@/lib/catalogFilters";
+import { fetchCatalog } from "@/lib/catalogQuery";
 import { safeUrl, safeImageUrl } from "@/lib/safeUrl";
 import { clubAge, clubCategoryLabels, clubLocation, clubPrice } from "@/lib/clubDisplay";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -129,34 +132,22 @@ const MapPage = ({ city }: { city: string }) => {
   const { lang, t, tField } = useLanguage();
   const mt = mapStrings[lang] || mapStrings.ru;
   const [clubs, setClubs] = useState<Club[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [params, setParams] = useSearchParams();
+  const searchQuery = params.get("q") || "";
+  const { data, isLoading: loading, isError } = useQuery({ queryKey: ["catalog", city, searchQuery], queryFn: () => fetchCatalog(city, searchQuery) });
+  const setSearchQuery = (value: string) => setParams(previous => { const next = new URLSearchParams(previous); if (value) next.set("q", value); else next.delete("q"); return next; }, { replace: true });
   const [geocoding, setGeocoding] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [userPos, setUserPos] = useState<[number, number] | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
   const [showMap, setShowMap] = useState(false);
   const mapRef = useRef<L.Map | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setLoading(true);
-      const { data } = await supabase
-        .from("clubs")
-        .select("id,name_ru,name_kz,name_en,address,phone,rating,reviews_count,twogis_rating,twogis_reviews_count,price_from,price_currency,categories,age_min,age_max,avatar_url,twogis_url,city,latitude,longitude")
-        .eq("is_active", true)
-        .eq("city", city);
-      const list = (((data as any) || []) as Club[]).map((club) => {
-        const coords = mapCoordinates(club);
-        return { ...club, lat: coords?.lat, lng: coords?.lng };
-      });
-      if (cancelled) return;
-      setClubs(list);
-      setLoading(false);
-    };
-    load();
-    return () => { cancelled = true; };
-  }, [city]);
+    setClubs((data || []).map(club => {
+      const coords = mapCoordinates(club);
+      return { ...club, lat: coords?.lat, lng: coords?.lng };
+    }));
+  }, [data]);
 
   useEffect(() => {
     if (!showMap || loading) return;
@@ -190,14 +181,7 @@ const MapPage = ({ city }: { city: string }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showMap, loading, city]);
 
-  const filteredClubs = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return clubs;
-    return clubs.filter((c) =>
-      (c.name_ru || "").toLowerCase().includes(q) ||
-      (c.address || "").toLowerCase().includes(q)
-    );
-  }, [clubs, searchQuery]);
+  const filteredClubs = useMemo(() => sortCatalog(clubs.filter(club => matchesCatalogFilters(club, params)), params.get("sort") || ""), [clubs, params]);
   const center = CITY_CENTERS[city] || [48.0196, 66.9237];
   const markers = useMemo(() => filteredClubs.filter((c): c is Club & { lat: number; lng: number } => c.lat != null && c.lng != null && Number.isFinite(c.lat) && Number.isFinite(c.lng)), [filteredClubs]);
 
@@ -243,12 +227,13 @@ const MapPage = ({ city }: { city: string }) => {
         </a>
       </div>
 
-      <div className="px-4 mb-3 flex items-center gap-2">
-        <div className="relative flex-1">
+      <div className="px-4 mb-3 flex flex-wrap items-center gap-2">
+        <div className="relative flex-1 min-w-[180px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={14} />
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label={t("map.search")}
             placeholder={t("map.search")}
             className="w-full pl-9 pr-9 py-2 rounded-full text-xs font-bold bg-card border border-foreground/8 focus:outline-none focus:border-primary"
             style={{ boxShadow: "var(--shadow-cartoon)" }}
@@ -280,6 +265,8 @@ const MapPage = ({ city }: { city: string }) => {
           </button>
         )}
       </div>
+
+      <CatalogFilters />
 
       {showMap && (
       <div
@@ -348,13 +335,13 @@ const MapPage = ({ city }: { city: string }) => {
         <h2 className="section-title mb-3 flex items-center gap-2">
           <MapIcon size={16} /> {mt.all_clubs} — {city} ({filteredClubs.length})
         </h2>
-        {loading ? (
+        {isError ? <p role="alert" className="text-sm text-destructive">{lang === "ru" ? "Не удалось загрузить центры. Обновите страницу." : lang === "kz" ? "Орталықтарды жүктеу мүмкін болмады. Бетті жаңартыңыз." : "Could not load centers. Please refresh."}</p> : loading ? (
           <div className="flex justify-center py-10">
             <Loader2 className="animate-spin text-primary" />
           </div>
         ) : filteredClubs.length === 0 ? (
           <div className="text-center py-10 text-sm text-muted-foreground font-bold">
-            {searchQuery ? t("home.not_found") : mt.no_clubs}
+            {t("home.not_found")}
           </div>
         ) : (
           <div className="flex flex-col md:grid md:grid-cols-2 lg:grid-cols-3 gap-2.5">

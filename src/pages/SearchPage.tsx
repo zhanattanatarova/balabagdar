@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Loader2, MapPin, Search, Star, X } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { ArrowLeft, Loader2, MapPin, Search, Star } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import CatalogFilters from "@/components/CatalogFilters";
+import { matchesCatalogFilters, sortCatalog } from "@/lib/catalogFilters";
+import { fetchCatalog } from "@/lib/catalogQuery";
 import { safeImageUrl } from "@/lib/safeUrl";
 import { useLanguage } from "@/hooks/useLanguage";
-import { TAXONOMY, idsForGroup } from "@/lib/categoriesTaxonomy";
 import BottomNav from "@/components/BottomNav";
 import SEO from "@/components/SEO";
 import { clubAge, clubCategoryLabels, clubLocation, clubPrice } from "@/lib/clubDisplay";
@@ -12,8 +14,6 @@ import ClubInitialAvatar from "@/components/ClubInitialAvatar";
 import TwoGisBadge from "@/components/TwoGisBadge";
 import { currentCity, subscribeCity } from "@/lib/city";
 import { formatCount } from "@/lib/counts";
-
-type AgeKey = "all" | "0-3" | "3-7" | "7-12" | "12+";
 
 const SearchPage = () => {
   const navigate = useNavigate();
@@ -24,10 +24,9 @@ const SearchPage = () => {
   const sub = params.get("sub") || "";
   const q = params.get("q") || "";
   const city = params.get("city") || currentCity();
-  const age = (params.get("age") as AgeKey) || "all";
 
-  const [clubs, setClubs] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data = [], isLoading: loading, isError } = useQuery({ queryKey: ["catalog", city, q], queryFn: () => fetchCatalog(city, q) });
+  const clubs = useMemo(() => sortCatalog(data.filter(club => matchesCatalogFilters(club, params)), params.get("sort") || ""), [data, params]);
   const [searchInput, setSearchInput] = useState(q);
 
   useEffect(() => setSearchInput(q), [q]);
@@ -39,8 +38,6 @@ const SearchPage = () => {
     }, { replace: true });
   }), [setParams]);
 
-  const group = useMemo(() => TAXONOMY.find((g) => g.id === cat), [cat]);
-
   const update = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
     for (const [k, v] of Object.entries(patch)) {
@@ -50,72 +47,10 @@ const SearchPage = () => {
     setParams(next, { replace: true });
   };
 
-  useEffect(() => {
-    let cancelled = false;
-    const run = async () => {
-      setLoading(true);
-      let query = supabase
-        .from("clubs")
-        .select("*")
-        .eq("city", city)
-        .eq("is_active", true);
-
-      if (cat) {
-        if (sub) {
-          query = query.contains("categories", [`${cat}.${sub}`]);
-        } else {
-          const ids = idsForGroup(cat);
-          query = query.or(
-            `categories.ov.{${ids.join(",")}},category.eq.${cat}`,
-          );
-        }
-      }
-
-      if (q.trim()) {
-        const sq = `%${q.trim()}%`;
-        query = query.or(
-          [
-            `name_ru.ilike.${sq}`,
-            `name_kz.ilike.${sq}`,
-            `name_en.ilike.${sq}`,
-            `address.ilike.${sq}`,
-            `description_ru.ilike.${sq}`,
-            `description_kz.ilike.${sq}`,
-            `description_en.ilike.${sq}`,
-          ].join(","),
-        );
-      }
-
-      if (age !== "all") {
-        const ranges: Record<string, [number, number]> = {
-          "0-3": [0, 3], "3-7": [3, 7], "7-12": [7, 12], "12+": [12, 99],
-        };
-        const [lo, hi] = ranges[age];
-        query = query.lte("age_min", hi).gte("age_max", lo);
-      }
-
-      const { data } = await query.order("rating", { ascending: false }).limit(100);
-      if (!cancelled) {
-        setClubs(data || []);
-        setLoading(false);
-      }
-    };
-    run();
-    return () => { cancelled = true; };
-  }, [cat, sub, q, city, age]);
-
   const catLabel = cat ? t(`cat.${cat}` as any) : "";
   const subLabel = cat && sub ? t(`${cat}.${sub}` as any) : "";
   const searchTitle = subLabel || catLabel || q || (city ? city : t("search.all_city"));
 
-
-  const ageOptions: { id: AgeKey; label: string }[] = [
-    { id: "all", label: t("age.any") },
-    { id: "0-3", label: t("age.0_3") },
-    { id: "3-7", label: t("age.3_7") },
-    { id: "7-12", label: t("age.7_12") },
-    { id: "12+", label: t("age.12_plus") },
-  ];
 
   return (
     <div className="min-h-screen bg-background pb-28 max-w-6xl mx-auto">
@@ -156,7 +91,7 @@ const SearchPage = () => {
               <MapPin size={11} /> {city}
             </p>
             <h1 className="text-2xl font-extrabold text-foreground truncate">
-              {catLabel || t("home.popular")}
+              {catLabel || (lang === "ru" ? "Центры и кружки" : lang === "kz" ? "Орталықтар мен үйірмелер" : "Centers and clubs")}
               {subLabel && <span className="opacity-90"> · {subLabel}</span>}
             </h1>
           </div>
@@ -169,97 +104,14 @@ const SearchPage = () => {
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") update({ q: searchInput }); }}
             onBlur={() => update({ q: searchInput })}
+            aria-label={t("home.search")}
             placeholder={t("home.search")}
             className="w-full pl-10 pr-4 py-3 rounded-lg bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary border border-border"
           />
         </div>
       </div>
 
-      {/* Active filter chips */}
-      <div className="px-4 pt-3 pb-2 sticky top-[66px] md:top-[76px] z-20 bg-background/95 backdrop-blur border-b border-border">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-black text-muted-foreground">🔎 {t("search.filter")}</span>
-          {cat && (
-            <button
-              onClick={() => update({ cat: null, sub: null })}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black bg-primary text-primary-foreground border border-primary"
-            >
-              {group?.emoji} {catLabel}
-              <X size={12} />
-            </button>
-          )}
-          {sub && (
-            <button
-              onClick={() => update({ sub: null })}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black bg-secondary text-secondary-foreground border border-secondary"
-            >
-              {subLabel}
-              <X size={12} />
-            </button>
-          )}
-          {q && (
-            <button
-              onClick={() => { setSearchInput(""); update({ q: null }); }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black bg-card border border-border"
-            >
-              «{q}»
-              <X size={12} />
-            </button>
-          )}
-          {age !== "all" && (
-            <button
-              onClick={() => update({ age: null })}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black bg-card border border-border"
-            >
-              👶 {ageOptions.find((a) => a.id === age)?.label}
-              <X size={12} />
-            </button>
-          )}
-          {!cat && !sub && !q && age === "all" && (
-            <span className="text-xs font-bold text-muted-foreground">{t("search.all_city")}</span>
-          )}
-        </div>
-
-        {/* Age row */}
-        <div className="mt-2 flex items-center gap-2 overflow-x-auto scrollbar-none">
-          {ageOptions.map((opt) => {
-            const active = age === opt.id;
-            return (
-              <button
-                key={opt.id}
-                onClick={() => update({ age: opt.id === "all" ? null : opt.id })}
-                className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-black border transition-colors ${active ? "bg-primary/15 text-primary border-primary" : "bg-muted text-muted-foreground border-transparent"}`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Sub chips if a group is selected */}
-        {group && group.subs.length > 0 && (
-          <div className="mt-2 flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
-            <button
-              onClick={() => update({ sub: null })}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-black border ${!sub ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border"}`}
-            >
-              {t("search.all_category")} {catLabel.toLowerCase()}
-            </button>
-            {group.subs.map((s) => {
-              const active = sub === s;
-              return (
-                <button
-                  key={s}
-                  onClick={() => update({ sub: s })}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-black border transition-colors ${active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border"}`}
-                >
-                  {t(`${cat}.${s}` as any)}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <div className="mt-4"><CatalogFilters /></div>
 
       {/* Results */}
       <div className="px-4 pt-4">
@@ -267,7 +119,7 @@ const SearchPage = () => {
           {t("common.found")}: {loading ? "…" : formatCount(clubs.length, "center", lang)}
         </p>
 
-        {loading ? (
+        {isError ? <p role="alert">{lang === "ru" ? "Не удалось загрузить центры. Обновите страницу." : lang === "kz" ? "Бетті жаңартыңыз." : "Could not load centers. Please refresh."}</p> : loading ? (
           <div className="flex justify-center py-12"><Loader2 size={28} className="animate-spin text-primary" /></div>
         ) : clubs.length === 0 ? (
           <div className="cartoon-card text-center py-14 px-6">
