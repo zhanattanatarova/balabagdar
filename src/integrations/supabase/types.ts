@@ -503,6 +503,78 @@ export type Database = {
         }
         Relationships: []
       }
+      outreach_leads: {
+        Row: {
+          category: string | null
+          city: string
+          club_id: string | null
+          consent_at: string | null
+          consent_text: string | null
+          created_at: string
+          followup_sent_at: string | null
+          id: string
+          instagram: string | null
+          message: string | null
+          name: string
+          note: string | null
+          phone: string | null
+          sent_at: string | null
+          source_url: string | null
+          status: string
+          twogis_url: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          city: string
+          club_id?: string | null
+          consent_at?: string | null
+          consent_text?: string | null
+          created_at?: string
+          followup_sent_at?: string | null
+          id?: string
+          instagram?: string | null
+          message?: string | null
+          name: string
+          note?: string | null
+          phone?: string | null
+          sent_at?: string | null
+          source_url?: string | null
+          status?: string
+          twogis_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          city?: string
+          club_id?: string | null
+          consent_at?: string | null
+          consent_text?: string | null
+          created_at?: string
+          followup_sent_at?: string | null
+          id?: string
+          instagram?: string | null
+          message?: string | null
+          name?: string
+          note?: string | null
+          phone?: string | null
+          sent_at?: string | null
+          source_url?: string | null
+          status?: string
+          twogis_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outreach_leads_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       phone_verifications: {
         Row: {
           attempts: number
