@@ -272,6 +272,7 @@ export const translations = {
   "tutors.economics": { ru: "Экономика", kz: "Экономика", en: "Economics" },
   "tutors.ielts": { ru: "Подготовка к IELTS", kz: "IELTS дайындық", en: "IELTS prep" },
   "tutors.sat": { ru: "Подготовка к SAT", kz: "SAT дайындық", en: "SAT prep" },
+  "tutors.abroad": { ru: "Подготовка к поступлению за рубеж", kz: "Шетелге түсуге дайындық", en: "Study abroad prep" },
 
   // Creativity subcategories
   "creativity.title": { ru: "Выберите направление", kz: "Бағытты таңдаңыз", en: "Choose a direction" },

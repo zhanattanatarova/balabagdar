@@ -147,6 +147,7 @@ const tutorsOptions = [
   { id: "ktl", emoji: "🎖️" },
   { id: "fizmat", emoji: "🧠" },
   { id: "olympiad", emoji: "🏆" },
+  { id: "abroad", emoji: "✈️" },
 ];
 
 const creativityOptions = [
