@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "@/hooks/useLanguage";
 import SEO from "@/components/SEO";
 import BrandLogo from "@/components/BrandLogo";
@@ -11,10 +11,11 @@ const UI = {
 
 const NotFound = () => {
   const { lang } = useLanguage();
+  const location = useLocation();
   const ui = UI[lang] || UI.ru;
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <SEO title={`404 — ${ui.title} | BalaHub`} description={ui.text} path="/404" />
+      <SEO title={`404 — ${ui.title} | BalaHub`} description={ui.text} path={`${location.pathname}${location.search}`} />
       <div className="cartoon-card p-8 text-center max-w-sm w-full">
         <div className="flex justify-center mb-3"><BrandLogo size="sm" /></div>
         <p className="text-6xl font-black text-primary">404</p>

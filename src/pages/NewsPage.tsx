@@ -3,7 +3,7 @@ import AfishaFilters from "@/components/events/AfishaFilters";
 import PublicationPhoto from "@/components/events/PublicationPhoto";
 import { useEffect, useState } from "react";
 import { Plus, Loader2, Calendar as CalendarIcon, MapPin, Phone, Pencil, Trash2, ImagePlus, X, ChevronDown, Search } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import CityPickerSheet from "@/components/CityPickerSheet";
 import { upcomingCityEvents, formatEventDate, eventInput, eventInputToIso, matchesEventFilters, type EventFilters } from "@/lib/events";
 import EventClubLink, { type EventClub } from "@/components/events/EventClubLink";
@@ -82,6 +82,7 @@ const toLocalInput = eventInput;
 
 const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) => void }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [showCityPicker, setShowCityPicker] = useState(false);
   const { t, lang } = useLanguage();
   const ui = newsUi[lang] || newsUi.ru;
@@ -246,7 +247,7 @@ const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) =>
       <SEO
         title={(lang === "kz" ? `${city} балалар афишасы | BalaHub` : lang === "en" ? `Kids events in ${city} | BalaHub` : `Детская афиша ${city} | BalaHub`).slice(0, 60)}
         description={`Афиша детских событий, мастер-классов и праздников в городе ${city}. Актуальные даты, описание и контакты организаторов.`.slice(0, 159)}
-        path="/news"
+        path={`/news${location.search}`}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ItemList",
