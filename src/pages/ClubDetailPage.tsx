@@ -133,7 +133,7 @@ const ClubDetailPage = () => {
           {club.reviews_count > 0 && (
             <div className="flex items-center gap-2 mt-1">
               <div className="flex items-center gap-1">
-                <Star size={14} className="text-secondary fill-secondary" />
+                <Star size={14} className="text-amber-500 fill-amber-500" />
                 <span className="text-sm font-black">{club.rating}</span>
               </div>
               <span className="text-xs text-muted-foreground font-bold">{formatCount(club.reviews_count, "review", lang)}</span>
@@ -154,7 +154,7 @@ const ClubDetailPage = () => {
               </span>
             )}
             {club.price_from > 0 && (
-              <span className="text-xs font-bold bg-secondary/10 text-secondary px-2 py-1 rounded-lg">
+              <span className="text-xs font-bold bg-primary/10 text-primary px-2 py-1 rounded-lg">
                 {clubPrice(club.price_from, club.price_currency, lang)}
               </span>
             )}

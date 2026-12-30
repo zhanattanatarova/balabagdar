@@ -38,7 +38,7 @@ const ProfilePage = () => {
 
   const menuItems = [
     ...(!isOwner ? [{ icon: Heart, label: t("profile.my_clubs"), color: "bg-destructive/10", iconColor: "text-destructive", onClick: () => navigate("/favorites") }] : []),
-    { icon: Clock, label: t("profile.history"), color: "bg-secondary/10", iconColor: "text-secondary", onClick: () => navigate("/history") },
+    { icon: Clock, label: t("profile.history"), color: "bg-secondary/10", iconColor: "text-amber-500", onClick: () => navigate("/history") },
     { icon: Bell, label: t("profile.notifications"), color: "bg-primary/10", iconColor: "text-primary", onClick: () => navigate("/notifications") },
   ];
 

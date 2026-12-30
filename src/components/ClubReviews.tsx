@@ -32,7 +32,7 @@ const StarPicker = ({ value, onChange, size = 28 }: { value: number; onChange?: 
       >
         <Star
           size={size}
-          className={n <= value ? "text-secondary fill-secondary" : "text-muted-foreground/30"}
+          className={n <= value ? "text-amber-500 fill-amber-500" : "text-muted-foreground/30"}
         />
       </button>
     ))}

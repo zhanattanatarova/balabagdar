@@ -1075,7 +1075,7 @@ const HomePage = ({ city, setCity }: HomePageProps) => {
                   {club.reviews_count > 0 && (
                     <div className="flex items-center gap-3 mt-1.5">
                       <div className="flex items-center gap-1">
-                        <Star size={11} className="text-secondary fill-secondary" />
+                        <Star size={11} className="text-amber-500 fill-amber-500" />
                         <span className="text-xs font-black">{club.rating}</span>
                       </div>
                       <span className="text-xs font-bold text-muted-foreground">{formatCount(club.reviews_count, "review", lang)}</span>

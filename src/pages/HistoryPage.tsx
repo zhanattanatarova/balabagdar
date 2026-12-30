@@ -17,7 +17,7 @@ const HistoryPage = () => {
       </div>
       <div className="flex flex-col items-center justify-center text-center px-8 pt-24">
         <div className="w-20 h-20 rounded-full bg-secondary/10 flex items-center justify-center mb-4">
-          <Clock size={36} className="text-secondary" />
+          <Clock size={36} className="text-amber-500" />
         </div>
         <h2 className="font-black text-base mb-1">{t("history.empty")}</h2>
         <p className="text-sm text-muted-foreground font-medium max-w-xs">

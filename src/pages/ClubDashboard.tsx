@@ -74,7 +74,7 @@ const ClubDashboard = () => {
 
   const name = tField(club.name_ru, club.name_kz, club.name_en);
   const statusColors: Record<string, string> = {
-    pending: "bg-secondary/10 text-secondary",
+    pending: "bg-primary/10 text-primary",
     confirmed: "bg-primary/10 text-primary",
     rejected: "bg-destructive/10 text-destructive",
   };

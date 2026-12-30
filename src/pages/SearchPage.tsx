@@ -152,7 +152,7 @@ const SearchPage = () => {
                     <h3 className="font-black text-xs leading-snug line-clamp-1">{name}</h3>
                     {club.reviews_count > 0 && (
                       <div className="flex items-center gap-1 mt-1">
-                        <Star size={11} className="text-secondary fill-secondary" />
+                        <Star size={11} className="text-amber-500 fill-amber-500" />
                         <span className="text-xs font-black">{club.rating}</span>
                         <span className="text-[10px] text-muted-foreground font-bold">{formatCount(club.reviews_count, "review", lang)}</span>
                       </div>
