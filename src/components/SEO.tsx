@@ -12,8 +12,22 @@ interface SEOProps {
 
 const BASE = "https://bala-hub.kz";
 
+export const buildCanonicalUrl = (path: string) => {
+  const [pathname, query] = path.split("?");
+  const params = new URLSearchParams(query);
+  const canonicalParams = new URLSearchParams();
+
+  for (const key of ["cat", "city"]) {
+    const value = params.get(key);
+    if (value) canonicalParams.set(key, value);
+  }
+
+  const canonicalQuery = canonicalParams.toString();
+  return `${BASE}${pathname}${canonicalQuery ? `?${canonicalQuery}` : ""}`;
+};
+
 const SEO = ({ title, description, path, image, type = "website", jsonLd }: SEOProps) => {
-  const url = `${BASE}${path}`;
+  const url = buildCanonicalUrl(path);
   // Keep the static description from index.html in sync so crawlers never read two different ones.
   useEffect(() => {
     document.title = title;

@@ -72,7 +72,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {seo && <SEO title={seo.title[l]} description={seo.description[l]} path={seo.path} />}
+      {seo && <SEO title={seo.title[l]} description={seo.description[l]} path={`${seo.path}${location.search}`} />}
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       {renderPage()}
       <BottomNav />
