@@ -8,13 +8,16 @@ import CityPickerSheet from "@/components/CityPickerSheet";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useSelectedCity } from "@/hooks/useSelectedCity";
+import { useSectionAvailability } from "@/hooks/useSectionAvailability";
 
 export default function SiteHeader() {
   const { t, lang } = useLanguage();
   const { pathname } = useLocation();
   const [city, setCity] = useSelectedCity();
   const [open, setOpen] = useState(false);
-  const links = [{ to: "/", label: t("nav.home") }, { to: "/map", label: t("nav.map") }, { to: "/news", label: t("nav.events") }, { to: "/collections", label: lang === "ru" ? "Подборки" : lang === "kz" ? "Топтамалар" : "Collections" }, { to: "/board", label: t("nav.board") }];
+  const { loading: sectionsLoading, availability } = useSectionAvailability(city);
+  const links = [{ to: "/", label: t("nav.home") }, { to: "/map", label: t("nav.map") }, { to: "/news", label: t("nav.events") }, { to: "/collections", label: lang === "ru" ? "Подборки" : lang === "kz" ? "Топтамалар" : "Collections" }];
+  if (!sectionsLoading && availability.board) links.push({ to: "/board", label: t("nav.board") });
   return <header className="site-header">
     <div className="site-header-inner">
       <Link to="/" className="flex items-center shrink-0" aria-label="BalaHub"><BrandLogo size="sm" framed={false} className="h-auto w-28 sm:w-32" /></Link>

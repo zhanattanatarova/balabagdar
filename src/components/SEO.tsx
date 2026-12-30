@@ -7,6 +7,7 @@ interface SEOProps {
   path: string;
   image?: string;
   type?: "website" | "article";
+  noIndex?: boolean;
   jsonLd?: Record<string, any>;
 }
 
@@ -26,7 +27,7 @@ export const buildCanonicalUrl = (path: string) => {
   return `${BASE}${pathname}${canonicalQuery ? `?${canonicalQuery}` : ""}`;
 };
 
-const SEO = ({ title, description, path, image, type = "website", jsonLd }: SEOProps) => {
+const SEO = ({ title, description, path, image, type = "website", noIndex = false, jsonLd }: SEOProps) => {
   const url = buildCanonicalUrl(path);
   // Keep the static description from index.html in sync so crawlers never read two different ones.
   useEffect(() => {
@@ -37,6 +38,7 @@ const SEO = ({ title, description, path, image, type = "website", jsonLd }: SEOP
     <Helmet>
       <title>{title}</title>
       <meta name="description" content={description} />
+      {noIndex && <meta name="robots" content="noindex" />}
       <link rel="canonical" href={url} />
       <meta property="og:type" content={type} />
       <meta property="og:title" content={title} />

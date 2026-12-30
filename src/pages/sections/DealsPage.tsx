@@ -6,6 +6,7 @@ import { PubCard } from "@/components/sections/Cards";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useCityData } from "@/hooks/useCityData";
 import { dealActive } from "@/lib/collections";
+import { useSectionAvailability } from "@/hooks/useSectionAvailability";
 
 const UI = {
   ru: { title: "Акции и пробные занятия", sub: "Скидки и бесплатные пробные занятия", all: "Все", promo: "Акции", trial: "Пробные занятия", empty: "Пока нет акций" },
@@ -18,12 +19,13 @@ export default function DealsPage() {
   const ui = UI[lang];
   const [type, setType] = useState<"all" | "promo" | "trial">("all");
   const { loading, city, pubs } = useCityData();
+  const { loading: sectionsLoading, availability } = useSectionAvailability(city);
   const deals = pubs
     .filter((p) => (p.category === "promo" || p.category === "trial") && dealActive(p) && (type === "all" || p.category === type))
     .sort((a, b) => Number(b.is_promoted) - Number(a.is_promoted) || b.created_at.localeCompare(a.created_at));
   return (
     <PageShell title={ui.title} subtitle={`${ui.sub} · ${city}`}>
-      <SEO title={`${ui.title} — ${city} | BalaHub`} description={`${ui.sub}: ${city}.`} path="/deals" />
+      <SEO title={`${ui.title} — ${city} | BalaHub`} description={`${ui.sub}: ${city}.`} path="/deals" noIndex={!sectionsLoading && !availability.deals} />
       <div className="flex gap-2 mb-4">
         {(["all", "promo", "trial"] as const).map((k) => (
           <button key={k} onClick={() => setType(k)} aria-pressed={type === k} className={`px-4 py-2 rounded-full text-xs font-black border ${type === k ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border"}`}>{ui[k]}</button>

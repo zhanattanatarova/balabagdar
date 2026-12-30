@@ -14,6 +14,7 @@ import CenterAuthGate from "@/components/CenterAuthGate";
 import BottomNav from "@/components/BottomNav";
 import SEO from "@/components/SEO";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useSectionAvailability } from "@/hooks/useSectionAvailability";
 
 type L = { ru: string; kz: string; en: string };
 const seoByPath: Record<string, { title: L; description: L; path: string }> = {
@@ -48,6 +49,7 @@ const Index = () => {
   const [showSplash, setShowSplash] = useState(true);
   const [city, setCity] = useSelectedCity();
   const location = useLocation();
+  const { loading: sectionsLoading, availability } = useSectionAvailability(city);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -72,7 +74,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {seo && <SEO title={seo.title[l]} description={seo.description[l]} path={`${seo.path}${location.search}`} />}
+      {seo && <SEO title={seo.title[l]} description={seo.description[l]} path={`${seo.path}${location.search}`} noIndex={location.pathname === "/board" && !sectionsLoading && !availability.board} />}
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       {renderPage()}
       <BottomNav />

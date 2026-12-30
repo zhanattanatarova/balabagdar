@@ -1,4 +1,4 @@
-import { Home, Calendar, User, Building2, Megaphone } from "lucide-react";
+import { Home, Calendar, User, Building2 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -9,7 +9,6 @@ const BottomNav = () => {
   const tabs = [
     { path: "/", icon: Home, label: t("nav.home") },
     { path: "/map", icon: Building2, label: t("nav.map") },
-    { path: "/board", icon: Megaphone, label: t("nav.board") },
     { path: "/news", icon: Calendar, label: t("nav.events") },
     { path: "/profile", icon: User, label: t("nav.profile") },
   ];
@@ -17,7 +16,7 @@ const BottomNav = () => {
   return (
     <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2">
       <nav>
-        <div className="flex items-center gap-1 bg-card/95 backdrop-blur-xl border border-border rounded-2xl px-2 py-2">
+        <div className="grid grid-cols-4 items-center gap-1 w-[calc(100vw-2rem)] max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-2xl px-2 py-2">
           {tabs.map(({ path, icon: Icon, label }) => {
             const active = location.pathname === path;
             return (
@@ -25,7 +24,7 @@ const BottomNav = () => {
                 key={path}
                 to={path}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center gap-0.5 px-3 sm:px-4 py-1.5 rounded-xl transition-all duration-200 ${active ? "bg-primary" : "hover:bg-muted"}`}
+                className={`flex flex-col items-center gap-0.5 px-1 sm:px-2 py-1.5 rounded-xl transition-all duration-200 ${active ? "bg-primary" : "hover:bg-muted"}`}
               >
                 <Icon size={20} strokeWidth={active ? 2.5 : 1.8} className={active ? "text-primary-foreground" : "text-muted-foreground"} />
                 <span className={`text-[10px] font-bold ${active ? "text-primary-foreground" : "text-muted-foreground"}`}>{label}</span>

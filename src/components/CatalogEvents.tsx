@@ -7,6 +7,7 @@ import { useCityData, resolvedCollections } from "@/hooks/useCityData";
 import { pick } from "@/lib/publicData";
 import PublicationPhoto from "@/components/events/PublicationPhoto";
 import { eventVenue } from "@/lib/eventVenue";
+import { useSectionAvailability } from "@/hooks/useSectionAvailability";
 
 const WEEKDAYS: Record<string, string[]> = {
   ru: ["вс", "пн", "вт", "ср", "чт", "пт", "сб"],
@@ -24,11 +25,16 @@ export default function CatalogEvents({ city }: { city: string }) {
   const { lang, tField } = useLanguage();
   const ui = UI[lang];
   const { loading, clubs, pubs, collections } = useCityData(true);
+  const { loading: sectionsLoading, availability } = useSectionAvailability(city);
   const events = upcomingCityEvents(pubs.filter(p => p.category === "event"), city).slice(0, 3);
   const picks = resolvedCollections(collections, clubs, pubs).slice(0, 4);
   const pickLinks = picks.length
     ? picks.map(({ c }) => ({ to: `/collections/${c.slug}`, label: pick(c, "title", lang) }))
-    : [{ to: "/collections", label: ui.picks }, { to: "/holidays", label: ui.holidays }, { to: "/deals", label: ui.deals }];
+    : sectionsLoading ? [] : [
+      { to: "/collections", label: ui.picks },
+      ...(availability.holidays ? [{ to: "/holidays", label: ui.holidays }] : []),
+      ...(availability.deals ? [{ to: "/deals", label: ui.deals }] : []),
+    ];
 
   return (
     <section className="catalog-events">
@@ -76,10 +82,10 @@ export default function CatalogEvents({ city }: { city: string }) {
             <p>{ui.helpText}</p>
             <Link to="/collections">{ui.helpCta}</Link>
           </div>
-          <nav className="picks-card" aria-label={ui.picks}>
+          {pickLinks.length > 0 && <nav className="picks-card" aria-label={ui.picks}>
             <h3>{ui.picks}</h3>
             {pickLinks.map(p => <Link key={p.to} to={p.to}>{p.label}<ArrowRight size={15} /></Link>)}
-          </nav>
+          </nav>}
         </aside>
       </div>
     </section>

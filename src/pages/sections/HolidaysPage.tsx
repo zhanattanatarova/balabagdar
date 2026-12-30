@@ -7,6 +7,7 @@ import { ClubMiniCard, PubCard } from "@/components/sections/Cards";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useCityData } from "@/hooks/useCityData";
 import { holidayItems, SEASONS, type Season } from "@/lib/collections";
+import { useSectionAvailability } from "@/hooks/useSectionAvailability";
 
 export const SEASON_LABELS: Record<Season, Record<"ru" | "kz" | "en", string>> = {
   winter: { ru: "Зимние", kz: "Қысқы", en: "Winter" },
@@ -29,10 +30,11 @@ export default function HolidaysPage() {
   const ui = UI[lang];
   const [season, setSeason] = useState<Season>(defaultSeason);
   const { loading, city, clubs, pubs } = useCityData();
+  const { loading: sectionsLoading, availability } = useSectionAvailability(city);
   const items = holidayItems(clubs, pubs, season);
   return (
     <PageShell title={ui.title} subtitle={`${ui.sub} · ${city}`}>
-      <SEO title={`${ui.title} — ${city} | BalaHub`} description={`${ui.sub}: ${city}.`} path="/holidays" />
+      <SEO title={`${ui.title} — ${city} | BalaHub`} description={`${ui.sub}: ${city}.`} path="/holidays" noIndex={!sectionsLoading && !availability.holidays} />
       <div className="flex gap-2 mb-4" role="tablist">
         {SEASONS.map((s) => (
           <button key={s} role="tab" aria-selected={season === s} onClick={() => setSeason(s)}
