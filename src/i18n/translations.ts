@@ -111,6 +111,7 @@ export const translations = {
   "cat.scouts": { ru: "Скауты", kz: "Скауттар", en: "Scouts" },
   "cat.kids_cafe": { ru: "Детские кафе", kz: "Балалар кафесі", en: "Kids cafes" },
   "cat.animators": { ru: "Аниматоры", kz: "Аниматорлар", en: "Animators" },
+  "cat.other": { ru: "Другое", kz: "Басқа", en: "Other" },
   "cat.play_center": { ru: "Игровые центры", kz: "Ойын орталықтары", en: "Play centers" },
 
   // Special needs subcategories
@@ -470,6 +471,10 @@ export const translations = {
   "edit.price": { ru: "Цена от (₸)", kz: "Бағасы (₸)", en: "Price from (₸)" },
   "edit.save": { ru: "Сохранить", kz: "Сақтау", en: "Save" },
   "edit.saved": { ru: "Сохранено ✅", kz: "Сақталды ✅", en: "Saved ✅" },
+  "edit.photo_saved": { ru: "Фото сохранены ✅", kz: "Фотолар сақталды ✅", en: "Photos saved ✅" },
+  "edit.photo_uploaded": { ru: "Фото загружено", kz: "Фото жүктелді", en: "Photo uploaded" },
+  "edit.photo_needs_save": { ru: "Заполните анкету и нажмите «Сохранить», чтобы фото появилось на сайте.", kz: "Фото сайтта көрінуі үшін анкетаны толтырып, «Сақтау» түймесін басыңыз.", en: "Fill in the form and press Save to show the photo on the site." },
+  "edit.photo_not_saved": { ru: "Фото не сохранилось. Нажмите «Сохранить» внизу анкеты", kz: "Фото сақталмады. Анкетаның төменгі жағындағы «Сақтау» түймесін басыңыз", en: "Photo not saved. Press Save at the bottom of the form" },
 
   // Days of week
   "day.0": { ru: "Пн", kz: "Дс", en: "Mon" },

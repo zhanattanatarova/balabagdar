@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "@/hooks/use-toast";
-import { validateImageFileDeep } from "@/lib/uploadValidation";
+import { prepareImage } from "@/lib/uploadValidation";
 import PublicationSource from "@/components/PublicationSource";
 import { Link } from "react-router-dom";
 import PhoneActions from "@/components/events/PhoneActions";
@@ -251,22 +251,15 @@ const BoardPage = ({ city }: { city: string }) => {
   const handleFile = async (file: File) => {
     if (!user) return;
     setUploading(true);
-    const validation = await validateImageFileDeep(file);
-    if ("error" in validation) {
+    const photo = await prepareImage(file);
+    if ("error" in photo) {
       setUploading(false);
-      toast({ title: validation.error, variant: "destructive" });
+      toast({ title: photo.error, variant: "destructive" });
       return;
     }
-    const extByMime: Record<string, string> = {
-      "image/jpeg": "jpg",
-      "image/png": "png",
-      "image/webp": "webp",
-      "image/gif": "gif",
-    };
-    const ext = extByMime[validation.mime] || "bin";
-    const path = `announcements/${user.id}/${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from("club-media").upload(path, file, {
-      contentType: validation.mime,
+    const path = `announcements/${user.id}/${Date.now()}.${photo.ext}`;
+    const { error } = await supabase.storage.from("club-media").upload(path, photo.file, {
+      contentType: photo.mime,
       upsert: false,
     });
     if (error) {
@@ -471,7 +464,7 @@ const BoardPage = ({ city }: { city: string }) => {
                     {uploading ? tt.uploading : tt.photo_add}
                     <input
                       type="file"
-                      accept="*/*"
+                      accept="image/*"
                       className="hidden"
                       onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ""; }}
                     />

@@ -19,7 +19,7 @@ import AdminTwoGisEditor from "@/components/AdminTwoGisEditor";
 import { TAXONOMY } from "@/lib/categoriesTaxonomy";
 import { uniqueCategories } from "@/lib/clubDisplay";
 import CoordinatePicker from "@/components/CoordinatePicker";
-import { validateImageFileDeep } from "@/lib/uploadValidation";
+import { prepareImage } from "@/lib/uploadValidation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -134,11 +134,10 @@ const AdminPage = () => {
 
   const uploadFile = async (file: File): Promise<string> => {
     if (!user) throw new Error("Не авторизован");
-    const result = await validateImageFileDeep(file);
+    const result = await prepareImage(file);
     if ("error" in result) throw new Error(result.error);
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-    const path = `${user.id}/admin/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const { error } = await supabase.storage.from("club-media").upload(path, file, {
+    const path = `${user.id}/admin/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${result.ext}`;
+    const { error } = await supabase.storage.from("club-media").upload(path, result.file, {
       cacheControl: "3600",
       upsert: false,
       contentType: result.mime,

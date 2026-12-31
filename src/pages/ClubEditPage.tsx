@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "@/hooks/use-toast";
-import { validateImageFileDeep } from "@/lib/uploadValidation";
+import { prepareImage } from "@/lib/uploadValidation";
+import { CITIES } from "@/lib/cities";
 import { hasRealAge, uniqueCategories } from "@/lib/clubDisplay";
 import CoordinatePicker from "@/components/CoordinatePicker";
 
@@ -15,13 +16,6 @@ const categoryOptions = [
   "correction", "neuropsychology", "other",
 ];
 
-
-const cities = [
-  "Алматы", "Астана", "Шымкент", "Караганда", "Актобе",
-  "Тараз", "Павлодар", "Усть-Каменогорск", "Семей", "Атырау",
-  "Костанай", "Кызылорда", "Уральск", "Петропавловск", "Актау",
-  "Темиртау", "Туркестан", "Кокшетау", "Талдыкорган", "Экибастуз",
-];
 
 const dayLabels: Record<string, Record<number, string>> = {
   ru: { 0: "Понедельник", 1: "Вторник", 2: "Среда", 3: "Четверг", 4: "Пятница", 5: "Суббота", 6: "Воскресенье" },
@@ -85,7 +79,7 @@ const ClubEditPage = () => {
         const c = data[0];
         setClubId(c.id);
         setAvatarUrl(c.avatar_url || "");
-        setGallery(c.gallery || []);
+        showGallery(c.gallery || []);
         const cats: string[] = Array.isArray(c.categories) && c.categories.length > 0
           ? c.categories
           : (c.category ? [c.category] : []);
@@ -134,14 +128,42 @@ const ClubEditPage = () => {
     return true;
   };
 
-  const uploadFile = async (file: File, path: string): Promise<string | null> => {
-    const result = await validateImageFileDeep(file);
+  // The gallery changes while photos are still uploading, so async handlers read the latest list here.
+  const galleryRef = useRef<string[]>([]);
+  const showGallery = (urls: string[]) => {
+    galleryRef.current = urls;
+    setGallery(urls);
+  };
+
+  // Photos of an existing center are stored right away, so they are not lost
+  // when the owner leaves without filling in the required age and price.
+  const savePhotos = async (photos: { avatar_url: string } | { gallery: string[] }) => {
+    if (!user) return;
+    if (!clubId) {
+      toast({ title: t("edit.photo_uploaded"), description: t("edit.photo_needs_save") });
+      return;
+    }
+    if (!(await ensureOwnerRole(user.id))) return;
+    // A row the owner may not change is skipped without an error, so check that it came back.
+    const { data, error } = await supabase.from("clubs").update(photos).eq("id", clubId).select("id");
+    if (error || !data?.length) {
+      console.error("[ClubEdit] photo save error", error);
+      toast({ title: t("edit.photo_not_saved"), description: error?.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: t("edit.photo_saved") });
+  };
+
+  // `name` is the path without an extension: the extension follows the prepared file.
+  const uploadFile = async (file: File, name: string): Promise<string | null> => {
+    const result = await prepareImage(file);
     if ("error" in result) {
       toast({ title: t("common.error"), description: result.error, variant: "destructive" });
       return null;
     }
     if (!user || !(await ensureOwnerRole(user.id))) return null;
-    const { error } = await supabase.storage.from("club-media").upload(path, file, { upsert: true, contentType: result.mime });
+    const path = `${name}.${result.ext}`;
+    const { error } = await supabase.storage.from("club-media").upload(path, result.file, { upsert: true, contentType: result.mime });
     if (error) {
       toast({ title: t("common.error"), description: error.message, variant: "destructive" });
       return null;
@@ -153,10 +175,12 @@ const ClubEditPage = () => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
     setUploadingAvatar(true);
-    const ext = file.name.split(".").pop();
-    const path = `${user.id}/avatar.${ext}`;
-    const url = await uploadFile(file, path);
-    if (url) setAvatarUrl(url + `?t=${Date.now()}`);
+    const url = await uploadFile(file, `${user.id}/avatar`);
+    if (url) {
+      const freshUrl = `${url}?t=${Date.now()}`;
+      setAvatarUrl(freshUrl);
+      await savePhotos({ avatar_url: freshUrl });
+    }
     setUploadingAvatar(false);
     if (avatarInputRef.current) avatarInputRef.current.value = "";
   };
@@ -167,19 +191,20 @@ const ClubEditPage = () => {
     setUploadingGallery(true);
     const newUrls: string[] = [];
     for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const ext = file.name.split(".").pop();
-      const path = `${user.id}/gallery_${Date.now()}_${i}.${ext}`;
-      const url = await uploadFile(file, path);
+      const url = await uploadFile(files[i], `${user.id}/gallery_${Date.now()}_${i}`);
       if (url) newUrls.push(url);
     }
-    setGallery((prev) => [...prev, ...newUrls]);
+    if (newUrls.length > 0) {
+      showGallery([...galleryRef.current, ...newUrls]);
+      await savePhotos({ gallery: galleryRef.current });
+    }
     setUploadingGallery(false);
     if (galleryInputRef.current) galleryInputRef.current.value = "";
   };
 
   const removeGalleryImage = (index: number) => {
-    setGallery((prev) => prev.filter((_, i) => i !== index));
+    showGallery(galleryRef.current.filter((_, i) => i !== index));
+    if (clubId) void savePhotos({ gallery: galleryRef.current });
   };
 
   const handleSave = async () => {
@@ -433,7 +458,7 @@ const ClubEditPage = () => {
                     key={c}
                     className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-lg bg-primary text-primary-foreground text-xs font-bold"
                   >
-                    {t(`cat.${c}` as any) || c}
+                    {t((c.includes(".") ? c : `cat.${c}`) as any) || c}
                     <button
                       type="button"
                       onClick={() => setCategories((prev) => prev.filter((x) => x !== c))}
@@ -509,7 +534,7 @@ const ClubEditPage = () => {
           <div>
             <label className={labelCls}>{t("edit.city")}</label>
             <select value={form.city} onChange={(e) => update("city", e.target.value)} className={inputCls}>
-              {cities.map((c) => (<option key={c} value={c}>{c}</option>))}
+              {CITIES.map((c) => (<option key={c} value={c}>{c}</option>))}
             </select>
           </div>
           <div><label className={labelCls}>📍 {t("edit.address")}</label><input value={form.address} onChange={(e) => update("address", e.target.value)} placeholder="ул. Абая, 15, 2 этаж" className={inputCls} /></div>
@@ -612,7 +637,7 @@ const ClubEditPage = () => {
         {/* Save */}
         <button
           onClick={handleSave}
-          disabled={saving}
+          disabled={saving || uploadingAvatar || uploadingGallery}
           className="w-full bg-primary text-primary-foreground font-bold text-base py-3.5 rounded-2xl flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all disabled:opacity-50"
         >
           {saving ? <Loader2 size={18} className="animate-spin" /> : <><Save size={18} /> {t("edit.save")}</>}

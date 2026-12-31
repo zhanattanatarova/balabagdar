@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { prepareImage } from "@/lib/uploadValidation";
 import AuthModal from "@/components/AuthModal";
 import SEO from "@/components/SEO";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -149,16 +150,16 @@ const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) =>
 
   const handleFile = async (file: File) => {
     if (!user) return;
-    if (file.size > 10 * 1024 * 1024) {
-      toast({ title: "Файл больше 10 MB", variant: "destructive" });
+    setUploading(true);
+    const photo = await prepareImage(file);
+    if ("error" in photo) {
+      setUploading(false);
+      toast({ title: photo.error, variant: "destructive" });
       return;
     }
-    setUploading(true);
-    const ext = file.name.split(".").pop() || "bin";
-    const path = `announcements/${user.id}/${Date.now()}.${ext}`;
-    const isImage = file.type.startsWith("image/");
-    const { error } = await supabase.storage.from("club-media").upload(path, file, {
-      contentType: isImage ? file.type : "application/octet-stream",
+    const path = `announcements/${user.id}/${Date.now()}.${photo.ext}`;
+    const { error } = await supabase.storage.from("club-media").upload(path, photo.file, {
+      contentType: photo.mime,
       upsert: false,
     });
     if (error) {
@@ -429,7 +430,7 @@ const NewsPage = ({ city, setCity }: { city: string; setCity?: (city: string) =>
                   {uploading ? ui.uploading : ui.add_photo}
                   <input
                     type="file"
-                    accept="*/*"
+                    accept="image/*"
                     className="hidden"
                     onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ""; }}
                   />
