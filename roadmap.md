@@ -52,3 +52,8 @@
 # Center catalog
 - [x] Add visible advanced catalog filters and a separate centers page.
 - [x] Verify filtering, reset, URL persistence and mobile layout (six focused tests; guest desktop/mobile; live pediatrician results).
+
+# Owner photo access
+- [x] Restrict authenticated folder reads to owners and keep upload/replacement within their own folder.
+- [x] Check all related upload paths and retain separate announcement/video permissions.
+- [x] Verify 36 live policy-expression checks and four center-photo tests; signed-in browser upload is unavailable for this external backend.
