@@ -114,12 +114,33 @@ const ClubEditPage = () => {
     fetchClub();
   }, [user]);
 
+  // Saving a center and uploading its photos both require the club_owner role,
+  // which someone adding their first center does not have yet.
+  const ensureOwnerRole = async (userId: string): Promise<boolean> => {
+    const { data: existingRoles, error: roleSelectErr } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId);
+    if (roleSelectErr) console.warn("[ClubEdit] role select error", roleSelectErr);
+    if ((existingRoles || []).some((r) => r.role === "club_owner")) return true;
+    const { error: roleErr } = await supabase
+      .from("user_roles")
+      .insert({ user_id: userId, role: "club_owner" });
+    if (roleErr && roleErr.code !== "23505") {
+      console.error("[ClubEdit] role insert error", roleErr);
+      toast({ title: t("common.error"), description: "Не удалось присвоить роль владельца: " + roleErr.message, variant: "destructive" });
+      return false;
+    }
+    return true;
+  };
+
   const uploadFile = async (file: File, path: string): Promise<string | null> => {
     const result = await validateImageFileDeep(file);
     if ("error" in result) {
       toast({ title: t("common.error"), description: result.error, variant: "destructive" });
       return null;
     }
+    if (!user || !(await ensureOwnerRole(user.id))) return null;
     const { error } = await supabase.storage.from("club-media").upload(path, file, { upsert: true, contentType: result.mime });
     if (error) {
       toast({ title: t("common.error"), description: error.message, variant: "destructive" });
@@ -185,23 +206,9 @@ const ClubEditPage = () => {
     setSaving(true);
 
     try {
-      // Ensure the user has the club_owner role (RLS requires it for insert/update)
-      const { data: existingRoles, error: roleSelectErr } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id);
-      if (roleSelectErr) console.warn("[ClubEdit] role select error", roleSelectErr);
-      const hasOwnerRole = (existingRoles || []).some((r: any) => r.role === "club_owner");
-      if (!hasOwnerRole) {
-        const { error: roleErr } = await supabase
-          .from("user_roles")
-          .insert({ user_id: user.id, role: "club_owner" });
-        if (roleErr && (roleErr as any).code !== "23505") {
-          console.error("[ClubEdit] role insert error", roleErr);
-          toast({ title: t("common.error"), description: "Не удалось присвоить роль владельца: " + roleErr.message, variant: "destructive" });
-          setSaving(false);
-          return;
-        }
+      if (!(await ensureOwnerRole(user.id))) {
+        setSaving(false);
+        return;
       }
 
       // Auto-fill empty name/description fields from whichever language was filled
